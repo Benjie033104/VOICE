@@ -268,7 +268,6 @@ if (isset($_SESSION['user_id'])) {
     width: 28px;
     height: 28px;
     object-fit: contain;
-    filter: brightness(0) invert(1);
 }
 
 .topbar-logo span {
@@ -620,7 +619,7 @@ if (isset($_SESSION['user_id'])) {
     </button>
 
     <a class="topbar-logo" href="dean_dashboard.php">
-        <img src="../assets/images/logo.png" alt="Logo">
+        <img src="../assets/images/bisulogo.png" alt="BISU Balilihan Logo">
         <span>VOICE</span>
     </a>
 

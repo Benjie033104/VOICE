@@ -416,7 +416,6 @@ $isPastSemester = $semesterSelected !== $semesterCurrent;
     width: 28px;
     height: 28px;
     object-fit: contain;
-    filter: brightness(0) invert(1);
 }
 
 .topbar-logo span {
@@ -849,7 +848,7 @@ $isPastSemester = $semesterSelected !== $semesterCurrent;
     </button>
 
     <a class="topbar-logo" href="student_dashboard.php">
-        <img src="../assets/images/logo.PNG" alt="Logo">
+        <img src="../assets/images/bisulogo.png" alt="BISU Balilihan Logo">
         <span>VOICE</span>
     </a>
 

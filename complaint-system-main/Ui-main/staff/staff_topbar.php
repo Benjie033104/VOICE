@@ -176,7 +176,7 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
 .staff-topbar, .staff-topbar * { font-family: 'Poppins', sans-serif; }
 .staff-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 999; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px 25px; background: #6d28d9; box-shadow: 0 2px 10px rgba(109,40,217,0.3); color: #fff; }
 .staff-brand { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 600; }
-.staff-brand img { width: 28px; height: 28px; object-fit: contain; filter: brightness(0) invert(1); }
+.staff-brand img { width: 28px; height: 28px; object-fit: contain; }
 .staff-account { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
 .staff-notifications { position: relative; }
 .staff-notifications > button { border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; position: relative; display: inline-flex; }
@@ -378,7 +378,7 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
 </style>
 <header class="staff-topbar">
     <button class="staff-menu-toggle" type="button" aria-label="Open menu" onclick="document.querySelector('.sidebar')?.classList.toggle('open');document.querySelector('.mobile-sidebar-overlay')?.classList.toggle('show');"><i class="bx bx-menu"></i></button>
-    <div class="staff-brand"><img src="/complaint-system/complaint-system-main/Ui-main/assets/images/logo.png" alt="VOICE Logo"><span>VOICE</span></div>
+    <div class="staff-brand"><img src="/complaint-system/complaint-system-main/Ui-main/assets/images/bisulogo.png" alt="BISU Balilihan Logo"><span>VOICE</span></div>
     <div class="staff-account">
         <div class="staff-notifications" id="staffNotifications">
             <button type="button" aria-label="Notifications" onclick="document.getElementById('staffNotifications').classList.toggle('open'); event.stopPropagation();">

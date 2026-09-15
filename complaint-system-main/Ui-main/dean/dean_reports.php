@@ -131,6 +131,96 @@ $cardFilterLabels = [
     'resolved_complaints' => 'Resolved Complaints',
 ];
 
+// ---------------------------------------------------------------------
+// Report tabs. "overview" is the original Enrollees Directory view; the
+// other two mirror the SAS report page (admin/report.php) but stay scoped
+// to this dean's own college. The report-only filters are parsed here,
+// ahead of $reportRangeStart below, so the AI search can rewrite the dates
+// and have the rest of the page pick the new window up.
+// ---------------------------------------------------------------------
+$reportTab = (string)($_GET['tab'] ?? 'overview');
+if (!in_array($reportTab, ['overview', 'complaints', 'suggestions'], true)) {
+    $reportTab = 'overview';
+}
+$isReportTab = $reportTab !== 'overview';
+$isCsvExport = $isReportTab && (string)($_GET['export'] ?? '') === 'csv';
+
+$reportSearch = '';
+$reportOffice = '';
+$reportStatus = '';
+$reportRange = 'month';
+$reportOffices = [];
+$reportStatusOptions = [];
+
+if ($isReportTab) {
+    require_once __DIR__ . '/dean_report_analytics.php';
+    require_once __DIR__ . '/../complaint_groq_helpers.php';
+
+    $reportSearch = trim((string)($_GET['report_q'] ?? ''));
+    $reportOffice = trim((string)($_GET['office'] ?? ''));
+    $reportStatus = trim((string)($_GET['status'] ?? ''));
+    $reportRange = in_array((string)($_GET['range'] ?? ''), ['week', 'month', 'year'], true) ? (string)$_GET['range'] : 'month';
+
+    // Offices this college's own suggestions were actually routed to.
+    $officeStmt = $pdo->prepare("SELECT DISTINCT TRIM(office) AS office FROM suggestions WHERE college_id = :college_id AND office IS NOT NULL AND TRIM(office) <> '' ORDER BY office");
+    $officeStmt->execute([':college_id' => $collegeId]);
+    $reportOffices = $officeStmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // Bucket keys, not raw column values — see dean_report_status_buckets().
+    // 'rejected'/'declined' have no bucket on purpose: the dean's suggestion
+    // list hides them, so they must not be filterable here either.
+    $reportStatusOptions = array_keys(dean_report_status_buckets($reportTab));
+
+    if ((int)($_GET['ai_search'] ?? 0) === 1 && $reportSearch !== '') {
+        // Everything the model returns is re-checked against the same
+        // allow-lists the dropdowns are built from before it is used.
+        $interpreted = dean_report_groq_filters($reportSearch, $reportTab, $departments, $availableSchoolYears, $reportOffices, $reportStatusOptions);
+
+        $aiDepartment = (int)($interpreted['department_id'] ?? 0);
+        if ($aiDepartment > 0 && in_array($aiDepartment, $departmentIds, true)) {
+            $programId = $aiDepartment;
+            $selectedDepartmentName = '';
+            foreach ($departments as $d) {
+                if ((int)$d['id'] === $programId) {
+                    $selectedDepartmentName = (string)$d['name'];
+                    break;
+                }
+            }
+        }
+        if (is_string($interpreted['school_year'] ?? null) && in_array($interpreted['school_year'], $availableSchoolYears, true)) {
+            $schoolYear = (string)$interpreted['school_year'];
+        }
+        if (in_array((string)($interpreted['semester'] ?? ''), ['1', '2'], true)) {
+            $semester = (string)$interpreted['semester'];
+        }
+        if ($reportTab === 'suggestions' && is_string($interpreted['office'] ?? null) && in_array($interpreted['office'], $reportOffices, true)) {
+            $reportOffice = (string)$interpreted['office'];
+        }
+        if (is_string($interpreted['status'] ?? null) && in_array($interpreted['status'], $reportStatusOptions, true)) {
+            $reportStatus = (string)$interpreted['status'];
+        }
+        if (dean_reports_valid_date((string)($interpreted['date_from'] ?? ''))) {
+            $dateFrom = (string)$interpreted['date_from'];
+        }
+        if (dean_reports_valid_date((string)($interpreted['date_to'] ?? ''))) {
+            $dateTo = (string)$interpreted['date_to'];
+        }
+        if (trim((string)($interpreted['keyword'] ?? '')) !== '') {
+            $reportSearch = trim((string)$interpreted['keyword']);
+        }
+        if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+    }
+
+    if ($reportOffice !== '' && !in_array($reportOffice, $reportOffices, true)) {
+        $reportOffice = '';
+    }
+    if ($reportStatus !== '' && !in_array($reportStatus, $reportStatusOptions, true)) {
+        $reportStatus = '';
+    }
+}
+
 $reportRangeStart = $dateFrom !== '' ? $dateFrom . ' 00:00:00' : '';
 $reportRangeEnd = $dateTo !== ''
     ? (new DateTimeImmutable($dateTo))->modify('+1 day')->format('Y-m-d 00:00:00')
@@ -362,13 +452,18 @@ $baseSql = "SELECT
     LEFT JOIN programs prog ON sp.program_id = prog.id
     WHERE {$directoryWhere}{$cardActivitySql}";
 
-$sql = $baseSql . $sortSql . ' LIMIT 50';
-$studentStmt = $pdo->prepare($sql);
-$studentStmt->execute($directoryParams);
-$students = $studentStmt->fetchAll(PDO::FETCH_ASSOC);
-$students = array_values(array_filter($students, static function (array $student): bool {
-    return (int)($student['times_reported'] ?? 0) > 0 || (int)($student['complaints_filed'] ?? 0) > 0 || (int)($student['suggestions_filed'] ?? 0) > 0;
-}));
+// The directory query carries a correlated subquery per student, so it only
+// runs for the tab that actually renders it.
+$students = [];
+if (!$isReportTab) {
+    $sql = $baseSql . $sortSql . ' LIMIT 50';
+    $studentStmt = $pdo->prepare($sql);
+    $studentStmt->execute($directoryParams);
+    $students = $studentStmt->fetchAll(PDO::FETCH_ASSOC);
+    $students = array_values(array_filter($students, static function (array $student): bool {
+        return (int)($student['times_reported'] ?? 0) > 0 || (int)($student['complaints_filed'] ?? 0) > 0 || (int)($student['suggestions_filed'] ?? 0) > 0;
+    }));
+}
 
 // If AJAX request, return only table rows HTML for live search
 if ((string)($_GET['ajax'] ?? '') === '1') {
@@ -402,16 +497,89 @@ if ((string)($_GET['ajax'] ?? '') === '1') {
     }
     exit;
 }
+
+// ---------------------------------------------------------------------
+// Complaint / Suggestion report tabs. Must stay ahead of the first byte of
+// HTML below, because the CSV export writes its own headers and exits.
+// ---------------------------------------------------------------------
+$reportData = null;
+$reportSummary = '';
+$reportExportUrl = '';
+
+if ($isReportTab) {
+    $reportData = dean_report_build($pdo, $reportTab, $collegeId, [
+        'program_id' => $programId,
+        'school_year' => $schoolYear,
+        'semester' => $semester,
+        'office' => $reportOffice,
+        'status' => $reportStatus,
+        'search' => $reportSearch,
+        'range' => $reportRange,
+        'range_start' => $reportRangeStart,
+        'range_end' => $reportRangeEnd,
+    ], $isCsvExport);
+
+    if ($isCsvExport) {
+        dean_report_export_csv($reportTab, $collegeName, $reportData['rows']);
+    }
+
+    $reportNoun = $reportTab === 'complaints' ? 'complaint' : 'suggestion';
+    $reportTopLabel = $reportData['categories'][0]['label'] ?? 'No category yet';
+    $reportSecondLabel = $reportData['categories'][1]['label'] ?? 'No second category';
+    $reportSummary = $reportData['total'] === 0
+        ? 'No ' . $reportNoun . 's match the selected filters.'
+        : $reportData['total'] . ' ' . ($reportData['total'] === 1 ? $reportNoun . ' was' : $reportNoun . 's were')
+            . ' found for ' . $collegeName . '. Most were categorized as ' . $reportTopLabel . ', followed by ' . $reportSecondLabel . '.';
+
+    // Groq only ever sees the counts already computed above, and a failed or
+    // unconfigured call leaves the locally built sentence in place.
+    $groqSummary = dean_report_groq_summary($reportTab, $collegeName, $reportData['total'], $reportData['status_counts'], $reportTopLabel, $reportSecondLabel);
+    if ($groqSummary !== '') {
+        $reportSummary = $groqSummary;
+    }
+
+    $reportExportUrl = 'dean_reports.php?' . http_build_query(array_filter([
+        'tab' => $reportTab,
+        'report_q' => $reportSearch,
+        'department' => $programId > 0 ? (string)$programId : '',
+        'school_year' => $schoolYear,
+        'semester' => $semester,
+        'office' => $reportOffice,
+        'status' => $reportStatus,
+        'range' => $reportRange,
+        'date_from' => $dateFrom,
+        'date_to' => $dateTo,
+        'export' => 'csv',
+    ], static fn($v) => $v !== ''));
+}
+
+// Tab links keep only the filters that mean the same thing on every tab —
+// status and office are per-tab vocabularies, so they are dropped on switch.
+$reportTabUrl = static function (string $tab) use ($schoolYear, $semester, $programId, $dateFrom, $dateTo): string {
+    $params = array_filter([
+        'tab' => $tab === 'overview' ? '' : $tab,
+        'school_year' => $schoolYear,
+        'semester' => $semester,
+        'department' => $programId > 0 ? (string)$programId : '',
+        'date_from' => $dateFrom,
+        'date_to' => $dateTo,
+    ], static fn($v) => $v !== '');
+
+    return 'dean_reports.php' . ($params !== [] ? '?' . http_build_query($params) : '');
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>VOICE - Reports Management</title>
+<title>VOICE - <?php echo $reportTab === 'complaints' ? 'Complaint Reports' : ($reportTab === 'suggestions' ? 'Suggestion Reports' : 'Reports Management'); ?></title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<?php if ($isReportTab): ?>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<?php endif; ?>
 
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -425,6 +593,97 @@ body { background: #f9fafb; }
 .filter-summary { color: #6b7280; font-size: 13px; margin-bottom: 12px; }
 .filter-summary strong { color: #374151; font-weight: 600; }
 .print-only { display: none; }
+
+/* ===== REPORT TABS ===== */
+.rpt-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5e7eb; margin: 10px 0 16px; flex-wrap: wrap; }
+.rpt-tab { padding: 10px 15px; color: #6b7280; text-decoration: none; font-size: 13px; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
+.rpt-tab:hover { color: #6d28d9; }
+.rpt-tab.active { color: #6d28d9; border-bottom-color: #6d28d9; }
+
+/* ===== REPORT: AI SEARCH ===== */
+.rpt-ask { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); padding: 14px; margin-bottom: 14px; }
+.rpt-ask-label { display: block; color: #374151; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.rpt-ask-row { display: flex; gap: 10px; }
+.rpt-ask-row input { flex: 1; min-width: 0; height: 38px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0 12px; font-size: 13px; color: #1f2937; font-family: 'Poppins', sans-serif; outline: none; }
+.rpt-ask-row input:focus { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.1); }
+.rpt-ask-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 8px; background: #6d28d9; color: #fff; padding: 0 16px; height: 38px; font-weight: 600; font-size: 12.5px; font-family: 'Poppins', sans-serif; cursor: pointer; white-space: nowrap; }
+.rpt-ask-btn:hover { background: #5d1fa0; }
+.rpt-ask-hint { margin-top: 8px; color: #6b7280; font-size: 12px; }
+
+/* ===== REPORT: CHARTS & SUMMARY ===== */
+.rpt-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, .9fr); gap: 14px; margin-bottom: 16px; }
+@media (max-width: 1050px) { .rpt-grid { grid-template-columns: 1fr; } }
+.rpt-card-title { font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 12px; }
+.rpt-chart-wrap { height: 215px; position: relative; }
+.rpt-ai { border-top: 3px solid #7c3aed; }
+.rpt-ai-badge { display: inline-flex; align-items: center; gap: 5px; color: #6d28d9; background: #f3e8ff; border-radius: 99px; padding: 5px 9px; font-size: 11px; font-weight: 700; margin-bottom: 10px; letter-spacing: .03em; }
+.rpt-ai p { color: #52627a; font-size: 12.5px; line-height: 1.7; }
+.rpt-ai-note { margin-top: 12px; padding-top: 11px; border-top: 1px solid #f1ecfb; color: #6b7280; font-size: 12px; }
+
+/* ===== REPORT: OFFICE BARS ===== */
+.rpt-office { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr 34px; align-items: center; gap: 10px; margin: 12px 0; font-size: 12px; color: #52627a; }
+.rpt-bar { height: 8px; background: #ede9fe; border-radius: 5px; overflow: hidden; }
+.rpt-bar span { display: block; height: 100%; background: #7c3aed; border-radius: 5px; }
+.rpt-office strong { font-size: 12px; color: #374151; text-align: right; }
+
+/* ===== REPORT: TABLE ===== */
+/* Visible to screen readers only — carries the table caption that the
+   charts point at via aria-describedby, without altering the layout. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.rpt-table-wrap { overflow-x: auto; }
+.rpt-table { min-width: 980px; }
+.rpt-subject { max-width: 230px; color: #1f2937; font-weight: 600; }
+.rpt-subject small { display: block; overflow: hidden; color: #6b7280; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.rpt-status { display: inline-block; padding: 4px 9px; border-radius: 6px; background: #f3f4f6; color: #52627a; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+/* Keyed by the bucket names in dean_report_status_buckets(), not by raw
+   column values. Anything unmatched keeps the neutral grey above. */
+.rpt-status.resolved, .rpt-status.implemented { background: #dcfce7; color: #166534; }
+.rpt-status.accepted, .rpt-status.reviewed { background: #ccfbf1; color: #0f766e; }
+.rpt-status.under_review, .rpt-status.needs_info { background: #fef3c7; color: #92400e; }
+.rpt-status.new, .rpt-status.planned, .rpt-status.in_progress { background: #dbeafe; color: #1e40af; }
+.rpt-status.dismissed, .rpt-status.not_feasible { background: #fee2e2; color: #b91c1c; }
+.rpt-view { color: #6d28d9; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.rpt-view:hover { text-decoration: underline; }
+
+/* ===== REPORT: KEYBOARD FOCUS =====
+   The page-wide reset zeroes out default outlines, so every interactive
+   element added by the report tabs declares its own visible indicator.
+   :focus-visible keeps the ring for keyboard users without flashing it
+   on mouse clicks. */
+.rpt-tab:focus-visible,
+.rpt-view:focus-visible,
+.rpt-ask-btn:focus-visible,
+.rpt-ask-row input:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ===== REPORT: REDUCED MOTION =====
+   Scoped to the report tabs' own components; the Overview tab keeps its
+   existing behaviour untouched. */
+@media (prefers-reduced-motion: reduce) {
+    .rpt-tab,
+    .rpt-view,
+    .rpt-ask-btn,
+    .rpt-ask-row input,
+    .rpt-bar span {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+.rpt-empty { text-align: center; color: #6b7280; padding: 26px 10px; font-size: 12.5px; }
+.rpt-capped { margin-top: 10px; color: #6b7280; font-size: 12px; }
 
 /* ===== FILTER BAR ===== */
 .filter-bar {
@@ -556,8 +815,18 @@ tbody tr:hover td { background: #fafafa; }
     body { background: #fff; }
     .topbar, .sidebar, .mobile-sidebar-overlay, .no-print { display: none !important; }
     .main { margin: 0 !important; padding: 0 !important; }
-    .main > * { display: none !important; }
-    .main > .directory-card { display: block !important; }
+    /* Overview prints the directory alone; the report tabs print in full
+       (summary, charts and table), so the blanket hide is scoped. */
+    body.tab-overview .main > * { display: none !important; }
+    body.tab-overview .main > .directory-card { display: block !important; }
+    body.tab-report .rpt-tabs { display: none !important; }
+    body.tab-report .rpt-grid { grid-template-columns: 1fr !important; }
+    body.tab-report .rpt-table-wrap { overflow: visible !important; }
+    body.tab-report .rpt-table { min-width: 0 !important; table-layout: fixed; font-size: 10px; }
+    body.tab-report .rpt-table th, body.tab-report .rpt-table td { padding: 6px 5px; word-wrap: break-word; }
+    body.tab-report .rpt-subject { max-width: none; }
+    body.tab-report .rpt-subject small { white-space: normal; }
+    body.tab-report canvas { max-width: 100% !important; }
     .directory-card { padding: 0 !important; margin: 0 !important; width: 100% !important; }
     .directory-card > div[style*="overflow"] { overflow: visible !important; }
     .directory-card table { width: 100% !important; min-width: 0 !important; table-layout: fixed; font-size: 10px; }
@@ -572,7 +841,7 @@ tbody tr:hover td { background: #fafafa; }
 </style>
 </head>
 
-<body>
+<body class="<?php echo $isReportTab ? 'tab-report' : 'tab-overview'; ?>">
 
 <!-- TOPBAR (fixed, full width) -->
 <?php include 'dean_topbar.php'; ?>
@@ -584,12 +853,22 @@ tbody tr:hover td { background: #fafafa; }
 <div class="main">
 
     <div class="page-header">
-        <h2>Reports Management</h2>
+        <h2><?php echo $reportTab === 'complaints' ? 'Complaint Reports' : ($reportTab === 'suggestions' ? 'Suggestion Reports' : 'Reports Management'); ?></h2>
     </div>
-    <p class="page-subtitle"><?php echo e($collegeName); ?> (<?php echo e($collegeCode); ?>) Performance Overview</p>
+    <p class="page-subtitle"><?php echo e($collegeName); ?> (<?php echo e($collegeCode); ?>) <?php echo $isReportTab ? 'Report' : 'Performance Overview'; ?></p>
     <p class="print-only" style="font-size:12px;color:#6b7280;margin-bottom:16px;">
         Generated <?php echo e(date('F j, Y g:i A')); ?> by <?php echo e($deanDisplayName); ?>, Dean of <?php echo e($collegeName); ?>
     </p>
+
+    <nav class="rpt-tabs no-print" aria-label="Report types">
+        <a class="rpt-tab <?php echo $reportTab === 'overview' ? 'active' : ''; ?>" href="<?php echo e($reportTabUrl('overview')); ?>">Overview</a>
+        <a class="rpt-tab <?php echo $reportTab === 'complaints' ? 'active' : ''; ?>" href="<?php echo e($reportTabUrl('complaints')); ?>">Complaint Reports</a>
+        <a class="rpt-tab <?php echo $reportTab === 'suggestions' ? 'active' : ''; ?>" href="<?php echo e($reportTabUrl('suggestions')); ?>">Suggestion Reports</a>
+    </nav>
+
+<?php if ($isReportTab): ?>
+<?php include __DIR__ . '/dean_report_tab_view.php'; ?>
+<?php else: ?>
 
     <!-- FILTER BAR -->
     <div class="filter-bar no-print">
@@ -753,11 +1032,14 @@ tbody tr:hover td { background: #fafafa; }
         </div>
     </div>
 
+<?php endif; ?>
+
 </div>
 
 </body>
 </html>
 
+<?php if (!$isReportTab): ?>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
     const qInput = document.querySelector('input[name="q"]');
@@ -824,3 +1106,4 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 <?php echo sy_smart_input_script(); ?>
+<?php endif; ?>
