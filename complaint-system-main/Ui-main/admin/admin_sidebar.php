@@ -117,10 +117,23 @@
 $current = basename($_SERVER['PHP_SELF']);
 $pendingComplaintCount = 0;
 
+require_once __DIR__ . '/../complaint_ownership.php';
+
 try {
+    // Counts SAS/Admin's own unresolved complaints only.
+    //
+    // The status condition is unchanged — still "not resolved and not
+    // rejected". What was missing is the ownership condition: without it the
+    // badge also counted the faculty complaints that belong to HR, which SAS
+    // can see in the View Only tab but does not handle. Viewable is not the
+    // same as owned, so those must not show up as SAS workload.
+    //
+    // The predicate is the shared one, so this badge and the Manageable tab
+    // can never disagree about where the SAS/HR boundary sits.
     $pendingComplaintStmt = $pdo->query(
         "SELECT COUNT(*) FROM complaints
-         WHERE COALESCE(status, 'new') <> 'resolved'
+         WHERE " . complaint_sas_owned_sql('') . "
+           AND COALESCE(status, 'new') <> 'resolved'
            AND COALESCE(approval_status, 'pending') <> 'rejected'"
     );
     $pendingComplaintCount = (int)$pendingComplaintStmt->fetchColumn();

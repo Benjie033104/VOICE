@@ -119,6 +119,16 @@ $current = basename($_SERVER['PHP_SELF']);
 // Phase 6: the unresolved-complaint badge was removed along with the
 // Complaints nav item. The Dean no longer handles complaints, so there is no
 // count to show and no reason to query the complaints table from the sidebar.
+
+// Suggestions badge: unread suggestion notifications for THIS dean's college.
+// It reads the same helper the bell badge uses, so the two always agree, and
+// the count is college-scoped so one dean never sees another's suggestions.
+// The topbar is included first on every dean page and already computed this,
+// so reuse its value rather than running the query twice.
+require_once __DIR__ . '/../notification_counts.php';
+$sidebarUnreadSuggestions = isset($topbarUnreadSuggestions)
+    ? (int)$topbarUnreadSuggestions
+    : notification_unread_suggestions_for_dean($pdo, (int)($_SESSION['user_id'] ?? 0));
 ?>
 
 <div class="sidebar">
@@ -133,6 +143,9 @@ $current = basename($_SERVER['PHP_SELF']);
         <li>
             <a href="dean_suggestions.php" class="<?= $current === 'dean_suggestions.php' ? 'active' : '' ?>">
                 <i class='bx bx-bulb'></i> Suggestions
+                <span class="complaint-badge" id="suggestionsBadge"
+                      style="<?= $sidebarUnreadSuggestions > 0 ? '' : 'display:none;' ?>"
+                      aria-label="<?= (int)$sidebarUnreadSuggestions ?> unread notifications"><?= (int)$sidebarUnreadSuggestions ?></span>
             </a>
         </li>
         <li>

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../db_connection.php';
+require_once __DIR__ . '/../complaint_ownership.php';
 require_once __DIR__ . '/../ticket_flow.php';
 require_once __DIR__ . '/../complaint_age_helpers.php';
 require_once __DIR__ . '/../complaint_ai_helpers.php';
@@ -77,7 +78,28 @@ function normalize_complaint_category_type(?string $value): string
     return in_array($normalized, ['general', 'college'], true) ? $normalized : 'general';
 }
 
-function fetch_complaints_by_category_type(PDO $pdo, string $categoryType, string $q, string $dateFrom, string $dateTo, int $college, int $department, string $status, string $sortBy = 'date'): array
+/**
+ * Which office is responsible for a complaint, for display.
+ *
+ * Reads complaints.submit_to, the field the submission router writes:
+ *   'hr'         -> complaint is about a faculty member
+ *   'sas_office' -> every other student complaint
+ *
+ * The Dean no longer handles complaints at all, so no branch here returns a
+ * Dean or a college (CCIS/CTAS/CCJ). reported_type covers rows written before
+ * submit_to existed, since that is what the router itself branches on.
+ */
+function complaint_handler_label(array $row): array
+{
+    // Ownership itself comes from the shared definition, so this label, the
+    // tab split, the admin write gate and the SAS Complaints badge all draw
+    // the SAS/HR boundary in exactly one place.
+    return complaint_is_hr_owned($row)
+        ? ['label' => 'HR Office', 'class' => 'badge-hr', 'icon' => 'bx-briefcase']
+        : ['label' => 'SAS Office', 'class' => 'badge-sas', 'icon' => 'bx-shield-quarter'];
+}
+
+function fetch_complaints_by_category_type(PDO $pdo, string $categoryType, string $q, string $dateFrom, string $dateTo, int $college, int $department,string $status, string $sortBy = 'date'): array
 {
     $sql = <<<'SQL'
 SELECT
@@ -88,6 +110,8 @@ SELECT
     c.narrative_report,
     c.attachments,
     c.status,
+    c.reported_type,
+    c.submit_to,
     c.urgency_level,
     c.urgency_score,
     c.ai_detected_language,
@@ -123,11 +147,24 @@ LEFT JOIN colleges scol ON scol.id = sp.college_id
 WHERE COALESCE(cc.category_type, cc.route, 'general') = :category_type
 SQL;
 
+// Which office owns a complaint is decided at submission time and persisted in
+// complaints.submit_to ('hr' for faculty-related, 'sas_office' otherwise). The
+// tabs read that field.
+//
+// This used to split on c.college_id / category_type = 'college', from when the
+// Dean handled a college's complaints. That test is now not just outdated but
+// inverted: a general complaint keeps the student's college_id, so the
+// SAS-owned complaints were landing in the "View Only" tab, while the
+// faculty complaints that belong to HR were showing as admin-manageable.
+//
+// submit_to is NULL only on rows created before it existed, so reported_type
+// stands in for those — it is what the router itself branches on.
+$hrOwned = complaint_hr_owned_sql('c');
 $sql = str_replace(
     'WHERE COALESCE(cc.category_type, cc.route, \'general\') = :category_type',
     $categoryType === 'college'
-        ? "WHERE (c.college_id IS NOT NULL OR COALESCE(cc.category_type, cc.route, 'general') = 'college')"
-        : "WHERE (c.college_id IS NULL AND COALESCE(cc.category_type, cc.route, 'general') <> 'college')",
+        ? "WHERE {$hrOwned}"
+        : "WHERE NOT {$hrOwned}",
     $sql
 );
 $params = [];
@@ -154,7 +191,12 @@ $params = [];
     }
 
     if ($college > 0) {
-        $sql .= ' AND c.college_id = :college_id';
+        // Falls back to the student's own college. A faculty-related complaint
+        // carries no college_id (HR is campus-wide), so filtering on the
+        // complaint column alone would make this filter return nothing at all
+        // on the HR tab. This matches the college_code shown in the table,
+        // which already falls back to the student's college the same way.
+        $sql .= ' AND COALESCE(c.college_id, sp.college_id) = :college_id';
         $params[':college_id'] = $college;
     }
 
@@ -181,9 +223,8 @@ $params = [];
 function is_manageable_complaint(PDO $pdo, int $complaintId): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT c.id, c.ticket_no, c.status, COALESCE(cc.category_type, cc.route, "general") AS category_type
+        'SELECT c.id, c.ticket_no, c.status, c.reported_type, c.submit_to
          FROM complaints c
-         LEFT JOIN complaint_categories cc ON cc.id = c.category_id
          WHERE c.id = :id
          LIMIT 1'
     );
@@ -194,7 +235,17 @@ function is_manageable_complaint(PDO $pdo, int $complaintId): ?array
         return null;
     }
 
-    return normalize_complaint_category_type($row['category_type'] ?? null) === 'general' ? $row : null;
+    // Server-side gate for every admin write on this page. It now asks the same
+    // question the tabs ask — "does SAS own this complaint?" — instead of the
+    // old category_type = 'general' test.
+    //
+    // That old test was wrong in both directions under the current workflow: it
+    // let SAS act on the faculty complaints that belong to HR, while blocking
+    // SAS from acting on its own complaints whose category still carries the
+    // legacy 'college' type.
+    $handler = complaint_handler_label($row);
+
+    return $handler['label'] === 'SAS Office' ? $row : null;
 }
 
 $flashMessage = '';
@@ -1071,6 +1122,19 @@ tbody tr:hover { background-color: #fcfcfc; }
     color: #0369a1;
 }
 
+/* Responsible-office badges. The Dean is no longer a complaint handler, so
+   the two offices that are handlers get their own colours. Both pairs meet
+   WCAG AA for normal text. */
+.badge-hr {
+    background: #EDE9FE;
+    color: #5B21B6;
+}
+
+.badge-sas {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
@@ -1103,7 +1167,6 @@ tbody tr:hover { background-color: #fcfcfc; }
 </style>
 <?php echo complaint_age_styles(); ?>
 <?php echo ai_urgency_styles(); ?>
-<?php echo groq_language_styles(); ?>
 </head>
 
 <body>
@@ -1201,17 +1264,17 @@ tbody tr:hover { background-color: #fcfcfc; }
             $tabConfigs = [
                 'manageable' => [
                     'title' => 'Manageable Complaints',
-                    'subtitle' => 'General complaints and suggestions that the admin can manage directly.',
+                    'subtitle' => 'General student complaints handled directly by the SAS Office.',
                     'badgeClass' => 'scope-general',
-                    'badgeText' => 'Admin Managed',
+                    'badgeText' => 'SAS / Admin Managed',
                     'rows' => $manageableComplaints,
                     'canManage' => true,
                 ],
                 'view_only' => [
                     'title' => 'View Only Complaints',
-                    'subtitle' => 'College complaints and suggestions assigned to deans.',
+                    'subtitle' => 'Faculty-related student complaints handled by the HR Office. Visible here for oversight only.',
                     'badgeClass' => 'scope-college',
-                    'badgeText' => 'Dean Managed',
+                    'badgeText' => 'HR Managed',
                     'rows' => $viewOnlyComplaints,
                     'canManage' => false,
                 ],
@@ -1281,7 +1344,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                                                     ?>
                                                 </div>
                                             </td>
-                                            <td class="cell-college"><?php echo e((string)$row['college_code']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
+                                            <td class="cell-college"><?php echo e((string)$row['college_code']); ?></td>
                                             <?php
                                                 $rowCreatedAt = (string)$row['created_at'];
                                                 $rowStatus = (string)$row['status'];
@@ -1332,7 +1395,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                                                     echo e($displayName);
                                                 ?>
                                             </td>
-                                            <td><?php echo e((string)$row['college_code']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
+                                            <td><?php echo e((string)$row['college_code']); ?></td>
                                             <td><?php echo e(date('M d, Y', strtotime((string)$row['created_at']))); ?></td>
                                             <?php
                                                 $rowCreatedAt = (string)$row['created_at'];
@@ -1347,9 +1410,15 @@ tbody tr:hover { background-color: #fcfcfc; }
                                                 <div><?php echo complaint_age_badge($rowCreatedAt, $rowStatus); ?><?php echo ai_urgency_chip($row['urgency_level'] ?? null); ?></div>
                                             </td>
                                             <td>
-                                                <span class="badge-inline badge-dean">
-                                                    <i class='bx bx-shield-quarter'></i>
-                                                    Dean Managed
+                                                <?php
+                                                    // Read from the row's own routing field rather than assumed
+                                                    // from the tab, so the label stays truthful even for a
+                                                    // legacy row that lands in an unexpected tab.
+                                                    $rowHandler = complaint_handler_label($row);
+                                                ?>
+                                                <span class="badge-inline <?php echo e($rowHandler['class']); ?>">
+                                                    <i class='bx <?php echo e($rowHandler['icon']); ?>'></i>
+                                                    <?php echo e($rowHandler['label']); ?>
                                                 </span>
                                             </td>
                                             <td>

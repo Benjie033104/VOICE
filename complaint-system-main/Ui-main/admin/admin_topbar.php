@@ -132,6 +132,12 @@ function topbar_render_notification_item(PDO $pdo, array $notification): void
             <div class="notif-text"><?php echo htmlspecialchars((string)$notification['message'], ENT_QUOTES, 'UTF-8'); ?></div>
             <div class="notif-time"><?php echo topbar_time_ago((string)$notification['created_at']); ?></div>
         </div>
+        <?php if ($isUnread): ?>
+            <button type="button" class="notif-read-btn" data-mark-read="<?php echo (int)$notification['id']; ?>"
+                    aria-label="Mark this notification as read" title="Mark as read">
+                <i class='bx bx-check' aria-hidden="true"></i><span>Mark as Read</span>
+            </button>
+        <?php endif; ?>
     </a>
     <?php
 }
@@ -158,6 +164,8 @@ function topbar_link_for_type(string $type, int $ticketId = 0): string
 }
 
 $topbarNotifications = [];
+require_once __DIR__ . '/../notification_counts.php';
+
 $topbarUnreadCount = 0;
 $topbarDisplayName = (string)($_SESSION['full_name'] ?? $_SESSION['username'] ?? 'Admin');
 // Local placeholder instead of an external service - only overwritten
@@ -198,11 +206,10 @@ if (isset($_SESSION['user_id'])) {
         $stmt->execute([':user_id' => (int)$_SESSION['user_id']]);
         $topbarNotifications = $stmt->fetchAll();
 
-        foreach ($topbarNotifications as $n) {
-            if ((int)$n['is_read'] === 0) {
-                $topbarUnreadCount++;
-            }
-        }
+        // Counted with its own query rather than by walking the rows above:
+        // that query is capped with LIMIT for the dropdown, so using it as the
+        // badge count made the badge silently stop at that cap.
+        $topbarUnreadCount = notification_unread_total($pdo, (int)$_SESSION['user_id']);
     } catch (PDOException $e) {
         $topbarNotifications = [];
         $topbarUnreadCount = 0;
@@ -389,6 +396,55 @@ if (isset($_SESSION['user_id'])) {
     margin: 0;
     font-size: 18px;
     color: #1c1e21; /* Facebook dark text */
+}
+
+/* "Mark All as Read" in the dropdown header. */
+.notif-markall-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: 1px solid #D7DBE7;
+    border-radius: 7px;
+    background: #fff;
+    color: #4338CA;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.notif-markall-btn:hover { background: #EEF0FB; border-color: #4338CA; }
+.notif-markall-btn:focus-visible { outline: 2px solid #4338CA; outline-offset: 2px; }
+
+/* Per-notification "Mark as Read". Kept compact so it never crowds the text. */
+.notif-read-btn {
+    flex-shrink: 0;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    padding: 5px 9px;
+    border: 1px solid #D7DBE7;
+    border-radius: 999px;
+    background: #fff;
+    color: #4338CA;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+.notif-read-btn:hover { background: #EEF0FB; border-color: #4338CA; }
+.notif-read-btn:focus-visible { outline: 2px solid #4338CA; outline-offset: 2px; }
+.notif-read-btn i { font-size: 14px; }
+
+/* On narrow screens the label is dropped and the control becomes a round
+   tap target, so the message text keeps the width it needs. */
+@media (max-width: 480px) {
+    .notif-read-btn span { display: none; }
+    .notif-read-btn { padding: 7px; border-radius: 50%; }
+    .notif-markall-btn { font-size: 11px; padding: 6px 8px; }
 }
 
 .notif-menu-btn {
@@ -637,7 +693,7 @@ if (isset($_SESSION['user_id'])) {
                 
                 <div class="notif-header">
                     <h3>Notifications</h3>
-                    <button type="button" class="notif-menu-btn" aria-label="Notification options" title="Notification options"><i class='bx bx-dots-horizontal-rounded'></i></button>
+                    <button type="button" class="notif-markall-btn" id="notifMarkAllBtn" style="<?php echo $topbarUnreadCount > 0 ? '' : 'display:none;'; ?>" aria-label="Mark all notifications as read" title="Mark all as read"><i class='bx bx-check-double' aria-hidden="true"></i> Mark All as Read</button>
                 </div>
                 <div class="notif-tabs">
                     <button type="button" class="notif-tab active" data-filter="all">All</button>
@@ -774,19 +830,109 @@ function markNotificationRead(id) {
     }
 }
 
+// Paints a badge from a server-supplied count. Hidden at zero, shown
+// otherwise. Used for both the bell and the Suggestions sidebar badge so the
+// two can never drift apart.
+function applyBadgeCount(el, count) {
+    if (!el) return;
+    const n = Math.max(0, parseInt(count, 10) || 0);
+    el.textContent = String(n);
+    el.style.display = n === 0 ? 'none' : '';
+    if (el.hasAttribute('aria-label')) {
+        el.setAttribute('aria-label', n + ' unread notifications');
+    }
+}
+
+// Repaints every badge from the counts the endpoint returned. The numbers are
+// always the server's, never a local decrement, so a failed or concurrent
+// request cannot leave the badges out of step with the database.
+function syncNotificationBadges(data) {
+    if (!data || data.ok !== true) return;
+    applyBadgeCount(document.getElementById('notificationBadge'), data.unread_total);
+    applyBadgeCount(document.getElementById('suggestionsBadge'), data.unread_suggestions);
+    const markAll = document.getElementById('notifMarkAllBtn');
+    if (markAll) {
+        markAll.style.display = (parseInt(data.unread_total, 10) || 0) === 0 ? 'none' : '';
+    }
+}
+
+// fetch(), not sendBeacon: the response carries the new counts, and sendBeacon
+// discards it. Marking read is an explicit button press now, not something
+// that happens while the page is being torn down, so there is nothing to keep
+// alive past navigation.
+function markNotificationRead(id, itemEl) {
+    const body = 'scope=single&notification_id=' + encodeURIComponent(id);
+    return fetch('../mark_notifications_read.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body
+    })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data && data.ok === true && itemEl) {
+                itemEl.classList.remove('unread');
+                const btn = itemEl.querySelector('.notif-read-btn');
+                if (btn) btn.remove();
+            }
+            syncNotificationBadges(data);
+            return data;
+        })
+        .catch(function () { /* leave the badges as they are */ });
+}
+
+function markAllNotificationsRead() {
+    return fetch('../mark_notifications_read.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: 'scope=all'
+    })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data && data.ok === true) {
+                document.querySelectorAll('.notification-item.unread').forEach(function (item) {
+                    item.classList.remove('unread');
+                    const btn = item.querySelector('.notif-read-btn');
+                    if (btn) btn.remove();
+                });
+            }
+            syncNotificationBadges(data);
+            return data;
+        })
+        .catch(function () { /* leave the badges as they are */ });
+}
+
+// Per-notification button. The row is a link, so the click must be stopped
+// before it navigates.
+document.querySelectorAll('.notif-read-btn[data-mark-read]').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        markNotificationRead(btn.dataset.markRead, btn.closest('.notification-item'));
+    });
+});
+
+const notifMarkAllBtn = document.getElementById('notifMarkAllBtn');
+if (notifMarkAllBtn) {
+    notifMarkAllBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        markAllNotificationsRead();
+    });
+}
+
+// Opening a notification still marks it read on the way out, as before — the
+// difference is that it no longer double-counts with the button above.
 document.querySelectorAll('.notification-item[data-notification-id]').forEach(function (item) {
     item.addEventListener('click', function () {
         if (!item.classList.contains('unread')) return;
-        markNotificationRead(item.dataset.notificationId);
-        item.classList.remove('unread');
-        const badge = document.getElementById('notificationBadge');
-        if (badge) {
-            const next = Math.max(0, parseInt(badge.textContent || '0', 10) - 1);
-            badge.textContent = String(next);
-            if (next === 0) badge.style.display = 'none';
+        const body = 'scope=single&notification_id=' + encodeURIComponent(item.dataset.notificationId);
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon('../mark_notifications_read.php', new Blob([body], { type: 'application/x-www-form-urlencoded;charset=UTF-8' }));
         }
     });
 });
+
+
 
 document.querySelectorAll('.notif-tab').forEach(function (tab) {
     tab.addEventListener('click', function () {

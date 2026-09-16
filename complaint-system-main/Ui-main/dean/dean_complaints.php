@@ -860,7 +860,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 </style>
 <?php echo complaint_age_styles(); ?>
 <?php echo ai_urgency_styles(); ?>
-<?php echo groq_language_styles(); ?>
 </head>
 
 <body>
@@ -1013,9 +1012,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                                 <td>
                                     <div class="subject-text"><?php echo e((string)$row['act_complained_of']); ?></div>
                                     <div class="small-text"><?php echo e($submitter); ?></div>
-                                    <?php // The language chip used to sit in the Category cell that was
-                                          // removed above; kept here so a detected language still shows. ?>
-                                    <?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?>
                                 </td>
                                 <td>
                                     <span class="status-badge <?php echo e($statusClass); ?>"><?php echo e($statusLabel); ?></span>

@@ -58,7 +58,11 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 .presentation-embed {
-    background: #5d3a7a;
+    /* The system primary (--bisu-primary-600), the same colour the sidebar
+       uses for the active/hover Student Guide item — so the panel and the menu
+       entry that opens it now read as one component. Replaces a one-off purple
+       that belonged to no palette. White heading on it is 7.90:1. */
+    background: #4338CA;
     width: 100%;
     height: 400px;
     position: relative;
@@ -80,7 +84,10 @@ if (session_status() === PHP_SESSION_NONE) {
 
 .embed-content p {
     font-size: 9px;
-    color: #b0c4de;
+    /* --bisu-primary-100. The previous #b0c4de was a light steel blue from no
+       palette, and on the new background it fell to 4.44:1 — under AA for text
+       this small. This tint is in-theme and reaches 6.41:1. */
+    color: #E0E7FF;
     text-align: center;
     letter-spacing: 0.5px;
 }
