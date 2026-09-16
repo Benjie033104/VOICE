@@ -335,7 +335,6 @@ if ($flashMessage === '') {
 <style>
 /* Small reset to match other student pages */
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-body { background: #f4f6fb; }
 
 /* Main content pushed to the right to clear the fixed sidebar and centered */
 .main {
@@ -402,15 +401,15 @@ body { background: #f4f6fb; }
 .call-slip-status-pill { flex-shrink: 0; display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; }
 .call-slip-report-when { margin-top: 10px; font-size: 13px; color: #111827; }
 .call-slip-reason { margin-top: 8px; font-size: 13px; color: #374151; line-height: 1.5; white-space: pre-wrap; }
-.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #6b46c1; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(107, 70, 193, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
+.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #3730A3; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(55, 48, 163, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
 .scroll-top-btn.visible { display: flex; opacity: 1; transform: translateY(0); }
 .scroll-top-btn:hover { background: #5b3aa8; }
 .scroll-top-btn i { font-size: 22px; }
-.avatar-circle { width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: #6b46c1; color: #fff; font-weight: 700; font-size: 14px; border: 1px solid #eef2ff; flex-shrink: 0; }
+.avatar-circle { width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: #3730A3; color: #fff; font-weight: 700; font-size: 14px; border: 1px solid #eef2ff; flex-shrink: 0; }
 .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 .feedback-reply { background:#f8fafc; border-color:#eef2ff; }
-.feedback-reply.current-user-reply { margin-left: auto; max-width: 80%; background: #ede9fe !important; border-color: #c4b5fd !important; color: #4c1d95 !important; }
-.feedback-reply.current-user-reply .avatar-circle { background: #7c3aed; border-color: #c4b5fd; }
+.feedback-reply.current-user-reply { margin-left: auto; max-width: 80%; background: #E0E7FF !important; border-color: #c4b5fd !important; color: #4c1d95 !important; }
+.feedback-reply.current-user-reply .avatar-circle { background: #4F46E5; border-color: #c4b5fd; }
 
 .feedback-badge { display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
 .feedback-badge.satisfied { background: #dcfce7; color: #065f46; }
@@ -487,7 +486,7 @@ body { background: #f4f6fb; }
         .section-title { font-size:14px; font-weight:700; color:#111827; letter-spacing:0.01em; }
         .timeline-list { display:flex; flex-direction:column; gap:14px; }
         .timeline-entry { display:flex; gap:12px; align-items:flex-start; }
-        .timeline-avatar { width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#6b46c1; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
+        .timeline-avatar { width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#3730A3; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
         .timeline-avatar img { width:100%; height:100%; object-fit:cover; }
         .timeline-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
         .timeline-heading { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -508,7 +507,7 @@ body { background: #f4f6fb; }
         .feedback-panel { border:1px solid #e5e7eb; border-radius:14px; padding:16px; background:#f9fafb; }
         .feedback-summary-card { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:14px; box-shadow:0 4px 14px rgba(15,23,42,0.04); align-items:stretch; }
         .feedback-summary-top { display:flex; align-items:flex-start; gap:14px; width:100%; }
-        .feedback-avatar { width:46px; height:46px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#6b46c1; color:#fff; font-weight:700; font-size:16px; border:1px solid #eef2ff; flex-shrink:0; }
+        .feedback-avatar { width:46px; height:46px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#3730A3; color:#fff; font-weight:700; font-size:16px; border:1px solid #eef2ff; flex-shrink:0; }
         .feedback-avatar img { width:100%; height:100%; object-fit:cover; }
         .feedback-summary-info { flex:1; min-width:0; }
         .feedback-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
@@ -525,12 +524,12 @@ body { background: #f4f6fb; }
     .rating-textarea { width:100%; border:1px solid #d1d5db; border-radius:10px; padding:12px; resize:vertical; }
     .feedback-inline-badge { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; font-weight:700; font-size:13px; }
     .feedback-inline-badge.not_satisfied { background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; }
-.btn { background: #4f8cff; color: #fff; border: none; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 600; }
+.btn { background: #4338CA; color: #fff; border: none; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 600; }
 /* Ensure rating options show their intent even before user clicks */
 .rating-toggle[data-value="satisfied"] { background: linear-gradient(180deg,#ecfdf5 0%,#bbf7d0 100%) !important; color:#065f46 !important; border-color:#bbf7d0 !important; }
 .rating-toggle[data-value="not_satisfied"] { background: linear-gradient(180deg,#fff1f2 0%,#fecaca 100%) !important; color:#7f1d1d !important; border-color:#fecaca !important; }
 /* Active selection shows purple to match theme */
-.rating-toggle.active { background: linear-gradient(180deg,#6b46c1 0%,#7c3aed 100%) !important; color: #fff !important; border-color:#6b46c1 !important; }
+.rating-toggle.active { background: linear-gradient(180deg,#3730A3 0%,#4F46E5 100%) !important; color: #fff !important; border-color:#3730A3 !important; }
 .rating-toggle.active i { color: #fff !important; }
 
 .feedback-edit-button { background: #eff6ff; color: #1d4ed8; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 700; margin-bottom: 16px; }
@@ -550,7 +549,7 @@ body { background: #f4f6fb; }
 
     <?php if (!$ticketFound): ?>
         <div class="card" style="max-width:480px;margin:40px auto;text-align:center;padding:36px 28px;">
-            <i class='bx bx-folder-open' style="font-size:40px;color:#9ca3af;margin-bottom:14px;"></i>
+            <i class='bx bx-folder-open' style="font-size:40px;color:#6B7280;margin-bottom:14px;"></i>
             <div style="font-size:14px;color:#374151;margin-bottom:22px;line-height:1.5;">This ticket is no longer available. It may have been removed.</div>
             <a href="student_mysubmission.php" class="btn" style="display:inline-block;text-decoration:none;padding:10px 20px;">Back to My Submissions</a>
         </div>
@@ -640,7 +639,7 @@ body { background: #f4f6fb; }
                         'status-needs-info' => 'background:#fde68a;color:#78350f;',
                         'status-accepted' => 'background:#dbeafe;color:#1d4ed8;',
                         'status-planned' => 'background:#e0e7ff;color:#3730a3;',
-                        'status-progress' => 'background:#ede9fe;color:#5b21b6;',
+                        'status-progress' => 'background:#E0E7FF;color:#3730A3;',
                         'status-implemented' => 'background:#dcfce7;color:#065f46;',
                         'status-declined' => 'background:#fee2e2;color:#b91c1c;',
                     ];

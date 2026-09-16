@@ -386,16 +386,16 @@ $profileImage = trim($profile['profile_pic']) !== '' ? '../' . ltrim($profile['p
 
     <style>
         :root {
-            --primary: #4F8CFF;
-            --primary-hover: #3b6fd1;
-            --primary-light: rgba(79, 140, 255, 0.1);
+            --primary: #4338CA;
+            --primary-hover: #3730A3;
+            --primary-light: rgba(67, 56, 202, 0.1);
             --bg: #f4f6f9;
             --card-bg: #ffffff;
             --border: #e1e5eb;
             --text-main: #2c3e50;
             --text-light: #64748b;
             --danger: #ef4444;
-            --success: #10b981;
+            --success: #15803D;
             --warning: #f59e0b;
         }
 
@@ -466,7 +466,7 @@ $profileImage = trim($profile['profile_pic']) !== '' ? '../' . ltrim($profile['p
             height: 3px;
             background: var(--primary);
             border-radius: 3px 3px 0 0;
-            box-shadow: 0 -2px 5px rgba(79, 140, 255, 0.3);
+            box-shadow: 0 -2px 5px rgba(67, 56, 202, 0.3);
         }
 
         .main-content {
@@ -587,7 +587,7 @@ $profileImage = trim($profile['profile_pic']) !== '' ? '../' . ltrim($profile['p
         .btn-primary:hover {
             background: var(--primary-hover);
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+            box-shadow: 0 4px 12px rgba(67, 56, 202, 0.3);
         }
 
         .table-container {

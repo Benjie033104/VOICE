@@ -247,6 +247,27 @@ if ($activeTab === 'complaints') {
 }
 if ($aiSummaryFromGroq !== '') $aiSummary = $aiSummaryFromGroq;
 
+/**
+ * A canvas is opaque to screen readers, so each chart carries a text
+ * alternative built from the same rows it plots. The records table below
+ * each report is the full alternative; this is the at-a-glance summary.
+ */
+$chartSummary = static function (string $lead, array $rows, string $labelKey = 'label'): string {
+    if (!$rows) {
+        return $lead . ' No data for the selected filters.';
+    }
+
+    $parts = [];
+    foreach (array_slice($rows, 0, 6) as $row) {
+        $parts[] = $row[$labelKey] . ': ' . (int)$row['total'];
+    }
+    $more = count($rows) > 6 ? ', and ' . (count($rows) - 6) . ' more' : '';
+
+    return $lead . ' ' . implode(', ', $parts) . $more . '.';
+};
+
+$rangeWord = $range === 'week' ? 'week' : ($range === 'year' ? 'year' : 'month');
+
 if (($_GET['export'] ?? '') === 'csv') {
     $exportRows = $activeTab === 'complaints' ? $complaints : $suggestions;
     header('Content-Type: text/csv; charset=utf-8');
@@ -279,18 +300,18 @@ body { margin: 0; background: #f4f6fb; color: #1f2937; }
 .shell { max-width: 1240px; margin: 0 auto; }
 .page-header { margin-bottom: 20px; }
 .page-header h1 { margin: 0; font-size: 25px; font-weight: 600; color: #262626; }
-.subtitle { margin: 5px 0 0; color: #778197; font-size: 13px; }
+.subtitle { margin: 5px 0 0; color: #6B7280; font-size: 13px; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px; }
-.tab { padding: 11px 16px; color: #778197; text-decoration: none; font-size: 13px; font-weight: 600; border-bottom: 3px solid transparent; }
-.tab:hover, .tab.active { color: #6d28d9; border-bottom-color: #6d28d9; }
+.tab { padding: 11px 16px; color: #6B7280; text-decoration: none; font-size: 13px; font-weight: 600; border-bottom: 3px solid transparent; }
+.tab:hover, .tab.active { color: #4338CA; border-bottom-color: #4338CA; }
 .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 4px 15px rgba(15,23,42,.04); }
 .search-card { padding: 16px; margin-bottom: 14px; }
 .section-label { display: block; color: #374151; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
 .search-row { display: flex; gap: 10px; }
 .search-row input { flex: 1; min-width: 0; height: 40px; border: 1px solid #d8dce5; border-radius: 8px; padding: 0 13px; color: #1f2937; font-size: 13px; outline: none; }
-.search-row input:focus, select:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.12); }
-.primary-btn { border: 0; border-radius: 8px; background: #6d28d9; color: #fff; padding: 0 17px; height: 40px; font-weight: 600; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-.primary-btn:hover { background: #5b21b6; }
+.search-row input:focus, select:focus { border-color: #4338CA; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
+.primary-btn { border: 0; border-radius: 8px; background: #4338CA; color: #fff; padding: 0 17px; height: 40px; font-weight: 600; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.primary-btn:hover { background: #3730A3; }
 .filters { padding: 16px; margin-bottom: 14px; }
 .filter-grid { display: grid; grid-template-columns: repeat(6, minmax(125px, 1fr)); gap: 10px; }
 .filter-field { min-width: 0; }
@@ -298,33 +319,33 @@ body { margin: 0; background: #f4f6fb; color: #1f2937; }
 .filter-field select, .filter-input { width: 100%; height: 36px; border: 1px solid #d8dce5; border-radius: 7px; padding: 0 9px; background: #fff; color: #374151; font-size: 12px; }
 .filter-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; flex-wrap: wrap; }
 .quick-dates { display: flex; gap: 7px; flex-wrap: wrap; }
-.quick-date { border: 1px solid #ddd6fe; color: #6d28d9; background: #faf9ff; border-radius: 7px; padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
-.quick-date:hover { background: #ede9fe; }
+.quick-date { border: 1px solid #ddd6fe; color: #4338CA; background: #faf9ff; border-radius: 7px; padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.quick-date:hover { background: #E0E7FF; }
 .filter-actions { display: flex; gap: 7px; }
 .apply-btn, .clear-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 13px; border-radius: 7px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
-.apply-btn { border: 0; background: #6d28d9; color: #fff; }
+.apply-btn { border: 0; background: #4338CA; color: #fff; }
 .clear-btn { border: 1px solid #d8dce5; background: #fff; color: #6b7280; }
-.export-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #ddd6fe; background: #faf9ff; color: #6d28d9; }
+.export-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #ddd6fe; background: #faf9ff; color: #4338CA; }
 .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .metric { padding: 16px; position: relative; overflow: hidden; }
 .metric:after { content: ''; position: absolute; width: 52px; height: 52px; border-radius: 50%; right: -15px; top: -15px; background: #f0eafe; }
-.metric-icon { color: #6d28d9; font-size: 21px; margin-bottom: 10px; }
+.metric-icon { color: #4338CA; font-size: 21px; margin-bottom: 10px; }
 .metric strong { display: block; font-size: 24px; line-height: 1; color: #252525; }
 .metric span { display: block; color: #737b8c; font-size: 11.5px; margin-top: 7px; }
-.metric em { display: block; color: #6d28d9; font-size: 11px; font-style: normal; font-weight: 600; margin-top: 3px; }
+.metric em { display: block; color: #4338CA; font-size: 11px; font-style: normal; font-weight: 600; margin-top: 3px; }
 .analytics-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr); gap: 14px; margin-bottom: 14px; }
 .chart-card { padding: 16px; min-height: 280px; }
 .chart-card h2, .ai-card h2, .table-card h2 { margin: 0 0 13px; color: #30343b; font-size: 14px; font-weight: 600; }
 .chart-wrap { height: 215px; position: relative; }
 .office-card { padding: 16px; margin-bottom: 14px; }
 .office-item { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 30px; align-items: center; gap: 10px; margin: 13px 0; font-size: 11.5px; color: #52627a; }
-.bar { height: 8px; background: #ede9fe; border-radius: 5px; overflow: hidden; }
-.bar span { display: block; height: 100%; background: #7c3aed; border-radius: 5px; }
+.bar { height: 8px; background: #E0E7FF; border-radius: 5px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: #4F46E5; border-radius: 5px; }
 .office-item strong { font-size: 11px; color: #374151; text-align: right; }
-.ai-card { padding: 18px; border-top: 3px solid #7c3aed; }
-.ai-badge { display: inline-flex; align-items: center; gap: 5px; color: #6d28d9; background: #f3efff; border-radius: 99px; padding: 5px 8px; font-size: 10px; font-weight: 700; margin-bottom: 11px; }
+.ai-card { padding: 18px; border-top: 3px solid #4F46E5; }
+.ai-badge { display: inline-flex; align-items: center; gap: 5px; color: #4338CA; background: #f3efff; border-radius: 99px; padding: 5px 8px; font-size: 10px; font-weight: 700; margin-bottom: 11px; }
 .ai-card p { margin: 0; color: #5f6878; font-size: 12px; line-height: 1.7; }
-.ai-note { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid #eeeaf8; color: #8b93a3 !important; font-size: 10.5px !important; }
+.ai-note { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid #eeeaf8; color: #6B7280 !important; font-size: 10.5px !important; }
 .table-card { padding: 16px; overflow: hidden; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; min-width: 1030px; border-collapse: collapse; }
@@ -337,8 +358,8 @@ tbody tr:hover { background: #fbfaff; }
 .status-pill.implemented { background: #dcfce7; color: #166534; }
 .status-pill.under_review { background: #fef3c7; color: #92400e; }
 .status-pill.new { background: #dbeafe; color: #1e40af; }
-.action-link { color: #6d28d9; text-decoration: none; font-weight: 600; white-space: nowrap; }
-.empty { padding: 28px; color: #8b93a3; text-align: center; font-size: 12px; }
+.action-link { color: #4338CA; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.empty { padding: 28px; color: #6B7280; text-align: center; font-size: 12px; }
 .complaint-note { padding: 25px; color: #697386; font-size: 13px; line-height: 1.7; }
 @media (max-width: 1050px) { .filter-grid { grid-template-columns: repeat(3, minmax(150px, 1fr)); } .analytics-grid { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .main { margin-left: 0; padding: 16px; } .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search-row { flex-direction: column; } .primary-btn { width: 100%; } }
@@ -390,16 +411,16 @@ tbody tr:hover { background: #fbfaff; }
             <article class="card metric"><i class="bx bx-hourglass metric-icon"></i><strong><?= $complaintPending ?></strong><span>Pending</span><em><?= $totalComplaints > 0 ? round($complaintPending / $totalComplaints * 100) : 0 ?>% of results</em></article>
         </section>
         <section class="analytics-grid">
-            <article class="card chart-card"><h2>Top Complaint Categories</h2><div class="chart-wrap"><canvas id="complaintCategoryChart"></canvas></div></article>
+            <article class="card chart-card"><h2>Top Complaint Categories</h2><div class="chart-wrap"><canvas id="complaintCategoryChart" role="img" aria-describedby="rptRecordsTable" aria-label="<?= e($chartSummary('Bar chart of complaints by category.', $complaintCategories)) ?>"></canvas></div></article>
             <article class="card ai-card"><span class="ai-badge"><i class="bx bx-sparkles"></i> AI SUMMARY</span><h2>AI Summary</h2><p><?= e($aiSummary) ?></p><p class="ai-note">AI-generated summary. Verify against the displayed results.</p></article>
         </section>
         <section class="analytics-grid">
-            <article class="card chart-card"><h2>Complaints Over Time</h2><div class="chart-wrap"><canvas id="complaintTrendChart"></canvas></div></article>
-            <article class="card chart-card"><h2>Top Colleges / Departments</h2><div class="chart-wrap"><canvas id="complaintOrganizationChart"></canvas></div></article>
+            <article class="card chart-card"><h2>Complaints Over Time</h2><div class="chart-wrap"><canvas id="complaintTrendChart" role="img" aria-describedby="rptRecordsTable" aria-label="<?= e($chartSummary('Line chart of complaints over time, grouped by ' . $rangeWord . '.', $complaintTrendRows, 'period')) ?>"></canvas></div></article>
+            <article class="card chart-card"><h2>Top Colleges / Departments</h2><div class="chart-wrap"><canvas id="complaintOrganizationChart" role="img" aria-describedby="rptRecordsTable" aria-label="<?= e($chartSummary('Bar chart of complaints by college and department.', $complaintOrganizations)) ?>"></canvas></div></article>
         </section>
         <section class="card table-card">
             <h2>Complaint Reports</h2>
-            <div class="table-scroll"><table><thead><tr><th>Date Submitted</th><th>Complaint</th><th>Category</th><th>College</th><th>Department</th><th>School Year</th><th>Semester</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            <div class="table-scroll"><table id="rptRecordsTable"><thead><tr><th>Date Submitted</th><th>Complaint</th><th>Category</th><th>College</th><th>Department</th><th>School Year</th><th>Semester</th><th>Status</th><th>Action</th></tr></thead><tbody>
             <?php if (!$complaints): ?><tr><td class="empty" colspan="9">No complaints match the selected filters.</td></tr><?php else: foreach ($complaints as $complaint): ?><tr><td><?= e(date('M j, Y', strtotime((string)$complaint['created_at']))) ?></td><td class="subject"><?= e($complaint['act_complained_of'] ?: 'Complaint') ?><small><?= e($complaint['narrative_report']) ?></small></td><td><?= e($complaint['category_name']) ?></td><td><?= e($complaint['college_name']) ?></td><td><?= e($complaint['department_name']) ?></td><td><?= e($complaint['school_year'] ?: 'N/A') ?></td><td><?= e(report_semester_label($complaint['semester'])) ?></td><td><span class="status-pill <?= e($complaint['status']) ?>"><?= e(report_status_label($complaint['status'])) ?></span></td><td><a class="action-link" href="admin_complaints_details.php?id=<?= (int)$complaint['id'] ?>">View</a></td></tr><?php endforeach; endif; ?>
             </tbody></table></div>
         </section>
@@ -412,13 +433,13 @@ tbody tr:hover { background: #fbfaff; }
         </section>
 
         <section class="analytics-grid">
-            <article class="card chart-card"><h2>Suggestions by Category</h2><div class="chart-wrap"><canvas id="categoryChart"></canvas></div></article>
+            <article class="card chart-card"><h2>Suggestions by Category</h2><div class="chart-wrap"><canvas id="categoryChart" role="img" aria-describedby="rptRecordsTable" aria-label="<?= e($chartSummary('Bar chart of suggestions by category.', $categories)) ?>"></canvas></div></article>
             <article class="card ai-card"><span class="ai-badge"><i class="bx bx-sparkles"></i> AI SUMMARY</span><h2>AI Summary</h2><p><?= e($aiSummary) ?></p><p class="ai-note">AI-generated summary. Verify against the displayed results.</p></article>
         </section>
-        <section class="card chart-card" style="margin-bottom:14px"><h2>Suggestions Over Time</h2><div class="chart-wrap"><canvas id="trendChart"></canvas></div></section>
+        <section class="card chart-card" style="margin-bottom:14px"><h2>Suggestions Over Time</h2><div class="chart-wrap"><canvas id="trendChart" role="img" aria-describedby="rptRecordsTable" aria-label="<?= e($chartSummary('Line chart of suggestions over time, grouped by ' . $rangeWord . '.', $trendRows, 'period')) ?>"></canvas></div></section>
         <section class="card office-card"><h2>Top Offices Receiving Suggestions</h2><?php $maxOffice = max(1, (int)($officeCounts[0]['total'] ?? 1)); foreach ($officeCounts as $officeRow): ?><div class="office-item"><span><?= e($officeRow['label']) ?></span><div class="bar"><span style="width:<?= round((int)$officeRow['total'] / $maxOffice * 100) ?>%"></span></div><strong><?= (int)$officeRow['total'] ?></strong></div><?php endforeach; ?><?php if (!$officeCounts): ?><div class="empty">No office data for the selected filters.</div><?php endif; ?></section>
 
-        <section class="card table-card"><h2>Suggestions</h2><div class="table-scroll"><table><thead><tr><th>Date Submitted</th><th>Suggestion</th><th>Category</th><th>College</th><th>Department</th><th>Office</th><th>School Year</th><th>Semester</th><th>Status</th><th>Action</th></tr></thead><tbody><?php if (!$suggestions): ?><tr><td class="empty" colspan="10">No suggestions match the selected filters.</td></tr><?php else: foreach ($suggestions as $suggestion): ?><tr><td><?= e(date('M j, Y', strtotime((string)$suggestion['created_at']))) ?></td><td class="subject"><?= e($suggestion['subject']) ?><small><?= e($suggestion['description']) ?></small></td><td><?= e($suggestion['category_name']) ?></td><td><?= e($suggestion['college_name']) ?></td><td><?= e($suggestion['department_name']) ?></td><td><?= e($suggestion['office'] ?: 'Unassigned') ?></td><td><?= e($suggestion['school_year'] ?: 'N/A') ?></td><td><?= e(report_semester_label($suggestion['semester'])) ?></td><td><span class="status-pill <?= e($suggestion['status']) ?>"><?= e(report_status_label($suggestion['status'])) ?></span></td><td><a class="action-link" href="admin_suggestion_detail.php?id=<?= (int)$suggestion['id'] ?>">View</a></td></tr><?php endforeach; endif; ?></tbody></table></div></section>
+        <section class="card table-card"><h2>Suggestions</h2><div class="table-scroll"><table id="rptRecordsTable"><thead><tr><th>Date Submitted</th><th>Suggestion</th><th>Category</th><th>College</th><th>Department</th><th>Office</th><th>School Year</th><th>Semester</th><th>Status</th><th>Action</th></tr></thead><tbody><?php if (!$suggestions): ?><tr><td class="empty" colspan="10">No suggestions match the selected filters.</td></tr><?php else: foreach ($suggestions as $suggestion): ?><tr><td><?= e(date('M j, Y', strtotime((string)$suggestion['created_at']))) ?></td><td class="subject"><?= e($suggestion['subject']) ?><small><?= e($suggestion['description']) ?></small></td><td><?= e($suggestion['category_name']) ?></td><td><?= e($suggestion['college_name']) ?></td><td><?= e($suggestion['department_name']) ?></td><td><?= e($suggestion['office'] ?: 'Unassigned') ?></td><td><?= e($suggestion['school_year'] ?: 'N/A') ?></td><td><?= e(report_semester_label($suggestion['semester'])) ?></td><td><span class="status-pill <?= e($suggestion['status']) ?>"><?= e(report_status_label($suggestion['status'])) ?></span></td><td><a class="action-link" href="admin_suggestion_detail.php?id=<?= (int)$suggestion['id'] ?>">View</a></td></tr><?php endforeach; endif; ?></tbody></table></div></section>
     <?php endif; ?>
 </div></main>
 <script>
@@ -434,12 +455,12 @@ const complaintOrganizationLabels = <?= json_encode(array_column($complaintOrgan
 const complaintOrganizationValues = <?= json_encode(array_map('intval', array_column($complaintOrganizations, 'total'))) ?>;
 const horizontalOptions = { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } } };
 if (window.Chart && document.getElementById('categoryChart') && document.getElementById('trendChart')) {
-    new Chart(document.getElementById('categoryChart'), { type: 'bar', data: { labels: categoryLabels, datasets: [{ data: categoryValues, backgroundColor: '#7c3aed', borderRadius: 5, barThickness: 18 }] }, options: horizontalOptions });
-    new Chart(document.getElementById('trendChart'), { type: 'line', data: { labels: trendLabels, datasets: [{ data: trendValues, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,.12)', fill: true, tension: .35, pointRadius: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+    new Chart(document.getElementById('categoryChart'), { type: 'bar', data: { labels: categoryLabels, datasets: [{ data: categoryValues, backgroundColor: '#4338CA', borderRadius: 5, barThickness: 18 }] }, options: horizontalOptions });
+    new Chart(document.getElementById('trendChart'), { type: 'line', data: { labels: trendLabels, datasets: [{ data: trendValues, borderColor: '#4338CA', backgroundColor: 'rgba(67, 56, 202,.12)', fill: true, tension: .35, pointRadius: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
 }
-if (window.Chart && document.getElementById('complaintCategoryChart')) new Chart(document.getElementById('complaintCategoryChart'), { type: 'bar', data: { labels: complaintCategoryLabels, datasets: [{ data: complaintCategoryValues, backgroundColor: '#7c3aed', borderRadius: 5, barThickness: 18 }] }, options: horizontalOptions });
-if (window.Chart && document.getElementById('complaintOrganizationChart')) new Chart(document.getElementById('complaintOrganizationChart'), { type: 'bar', data: { labels: complaintOrganizationLabels, datasets: [{ data: complaintOrganizationValues, backgroundColor: '#a78bfa', borderRadius: 5, barThickness: 18 }] }, options: horizontalOptions });
-if (window.Chart && document.getElementById('complaintTrendChart')) new Chart(document.getElementById('complaintTrendChart'), { type: 'line', data: { labels: complaintTrendLabels, datasets: [{ data: complaintTrendValues, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,.12)', fill: true, tension: .35, pointRadius: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+if (window.Chart && document.getElementById('complaintCategoryChart')) new Chart(document.getElementById('complaintCategoryChart'), { type: 'bar', data: { labels: complaintCategoryLabels, datasets: [{ data: complaintCategoryValues, backgroundColor: '#4338CA', borderRadius: 5, barThickness: 18 }] }, options: horizontalOptions });
+if (window.Chart && document.getElementById('complaintOrganizationChart')) new Chart(document.getElementById('complaintOrganizationChart'), { type: 'bar', data: { labels: complaintOrganizationLabels, datasets: [{ data: complaintOrganizationValues, backgroundColor: '#B45309', borderRadius: 5, barThickness: 18 }] }, options: horizontalOptions });
+if (window.Chart && document.getElementById('complaintTrendChart')) new Chart(document.getElementById('complaintTrendChart'), { type: 'line', data: { labels: complaintTrendLabels, datasets: [{ data: complaintTrendValues, borderColor: '#4338CA', backgroundColor: 'rgba(67, 56, 202,.12)', fill: true, tension: .35, pointRadius: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
 document.querySelectorAll('.quick-date').forEach(button => button.addEventListener('click', () => { const end = new Date(); const start = new Date(end); if (button.dataset.range === 'week') start.setDate(end.getDate() - 6); if (button.dataset.range === 'month') start.setDate(end.getDate() - 29); if (button.dataset.range === 'year') start.setFullYear(end.getFullYear() - 1); const iso = date => date.toISOString().slice(0, 10); document.getElementById('dateFrom').value = iso(start); document.getElementById('dateTo').value = iso(end); document.getElementById('reportFilters').submit(); }));
 </script>
 </body>

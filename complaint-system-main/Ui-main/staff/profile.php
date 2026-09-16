@@ -199,10 +199,6 @@ $flashMessage = trim((string)($_GET['msg'] ?? ''));
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 .main {
     margin-left: 260px;
     margin-top: 61px;
@@ -252,7 +248,7 @@ body {
     height: 120px;
     margin: 0 auto 15px;
     border-radius: 50%;
-    background: #ede9fe;
+    background: #E0E7FF;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -270,7 +266,7 @@ body {
 .profile-avatar-wrapper .avatar-fallback {
     font-size: 40px;
     font-weight: 600;
-    color: #6d28d9;
+    color: #4338CA;
 }
 
 .upload-input-hidden { display: none; }
@@ -294,7 +290,7 @@ body {
 .btn-change-photo:hover { background: #cbd5e1; }
 
 .profile-summary h3 { font-size: 18px; color: #1f2937; font-weight: 600; margin-top: 12px; }
-.profile-summary p.role { font-size: 13px; color: #4F8CFF; font-weight: 500; margin-bottom: 20px; }
+.profile-summary p.role { font-size: 13px; color: #4338CA; font-weight: 500; margin-bottom: 20px; }
 
 .profile-details {
     text-align: left;
@@ -321,7 +317,7 @@ body {
     gap: 8px;
 }
 
-.detail-item i { color: #9ca3af; }
+.detail-item i { color: #6B7280; }
 
 .form-section { margin-bottom: 30px; }
 .form-section-title {
@@ -358,12 +354,12 @@ body {
     background: #f9fafb;
 }
 
-.form-control:focus { border-color: #6d28d9; background: #fff; }
-.form-control:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+.form-control:focus { border-color: #4338CA; background: #fff; }
+.form-control:disabled { background: #f3f4f6; color: #6B7280; cursor: not-allowed; }
 
 .btn-save {
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     color: white;
     border: none;
     border-radius: 8px;
@@ -376,8 +372,6 @@ body {
     align-items: center;
     gap: 8px;
 }
-
-.btn-save:hover { background: #5d1fa0; }
 
 .flash-overlay {
     position: fixed;
@@ -407,7 +401,7 @@ body {
 .flash-close-btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 500; cursor: pointer; }
 
 .flash-success { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
-.flash-success .flash-close-btn { background: #10b981; color: #fff; }
+.flash-success .flash-close-btn { background: #15803D; color: #fff; }
 .flash-error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 .flash-error .flash-close-btn { background: #ef4444; color: #fff; }
 

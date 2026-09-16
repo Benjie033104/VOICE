@@ -52,19 +52,19 @@
 
 .menu li a:hover,
 .menu li a.active {
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     /* Removed box-shadow to match admin */
 }
 
 .menu li a.menu-item-disabled {
-    color: #9ca3af;
+    color: #6B7280;
     cursor: not-allowed;
 }
 
 .menu li a.menu-item-disabled:hover {
     background: #f3f4f6;
-    color: #9ca3af;
+    color: #6B7280;
 }
 
 .mobile-sidebar-overlay {

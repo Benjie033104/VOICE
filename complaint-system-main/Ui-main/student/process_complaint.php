@@ -262,8 +262,8 @@ if (!empty($aiClassification['is_spam'])) {
 
 $categoryId = $aiClassification['category_id'] !== null ? (int)$aiClassification['category_id'] : null;
 
-// Student complaints are routed to the dean of the student who filed them.
-// Complaints about faculty/staff continue to go to the SAS Director.
+// Complaints are routed by who they are ABOUT: faculty -> HR,
+// anything else -> Admin/SAS. See the routing block below.
 ensure_faculty_tables($pdo);
 
 $reportedType = (string)($draft['reported_type'] ?? 'student');
@@ -277,40 +277,33 @@ $routingCollegeId = $student['college_id'] !== null ? (int)$student['college_id'
 try {
     $attachment = finalize_preview_upload($draft, 'complaints');
 
-    // Routing depends only on who is being reported: a complaint against
-    // faculty/staff always goes to the SAS Director (Admin); a complaint
-    // against a fellow student always goes to that student's own college
-    // dean. This is independent of the AI-assigned category.
+    // Routing depends only on WHO the complaint is about, never on who filed
+    // it (the complainant is always a student) and never on the AI-assigned
+    // category:
+    //
+    //     about a faculty member  -> HR
+    //     anything else           -> Admin / SAS
+    //
+    // Suggestions are the documented exception and are routed separately in
+    // process_suggestion.php by the office the student picks.
+    //
+    // $submitTo persists the decision on the complaint row so the assignment
+    // is auditable rather than only being re-derived from reported_type at
+    // query time.
     if ($reportedType === 'faculty') {
-        $recipientRole = 'admin';
+        $recipientRole = 'hr';
         $recipientUserId = 0;
+        $submitTo = 'hr';
+        // Faculty complaints are campus-wide HR matters, not a college's, so
+        // no college is attached.
         $collegeId = null;
     } else {
-        $recipientRole = 'dean';
+        $recipientRole = 'admin';
         $recipientUserId = 0;
+        $submitTo = 'sas_office';
+        // The student's college is still recorded. It no longer routes the
+        // complaint, but report filters and analytics group by it.
         $collegeId = $routingCollegeId;
-
-        if ($routingCollegeId !== null && $routingCollegeId > 0) {
-            try {
-                $deanStmt = $pdo->prepare(
-                    'SELECT u.id
-                     FROM users u
-                     INNER JOIN dean_profiles dp ON dp.user_id = u.id
-                     WHERE u.role = :role AND u.is_active = 1 AND dp.status = :status AND dp.college_id = :college_id
-                     LIMIT 1'
-                );
-                $deanStmt->execute([
-                    ':role' => 'dean',
-                    ':status' => 'active',
-                    ':college_id' => $routingCollegeId,
-                ]);
-                $dean = $deanStmt->fetch(PDO::FETCH_ASSOC);
-                if ($dean) {
-                    $recipientUserId = (int)$dean['id'];
-                }
-            } catch (PDOException $e) {
-            }
-        }
     }
 
     $insertStmt = $pdo->prepare(
@@ -318,6 +311,7 @@ try {
             ticket_no,
             student_id,
             college_id,
+            submit_to,
             category_id,
             complainant_name,
             complainant_address,
@@ -350,6 +344,7 @@ try {
             :ticket_no,
             :student_id,
             :college_id,
+            :submit_to,
             :category_id,
             :complainant_name,
             :complainant_address,
@@ -385,6 +380,7 @@ try {
         ':ticket_no' => generate_ticket_no($pdo, 'complaints', 'VOX-C'),
         ':student_id' => (int)$student['id'],
         ':college_id' => $collegeId,
+        ':submit_to' => $submitTo,
         ':category_id' => $categoryId,
         ':complainant_name' => $complainantName,
         ':complainant_address' => $complainantAddress,
@@ -438,9 +434,16 @@ try {
         }
     }
 
-    $recipientLabel = $recipientRole === 'dean' ? 'your college dean' : 'admin';
-    if ($recipientRole === 'admin') {
-        $notifyStmt = $pdo->query("SELECT id FROM users WHERE role = 'admin' AND is_active = 1");
+    $recipientLabel = $recipientRole === 'hr' ? 'the HR Office' : 'the SAS Office';
+
+    // Both HR and Admin/SAS are offices rather than one named person, so the
+    // notification fans out to every active account holding that role. The
+    // notifications table has no role column, so the recipients are resolved
+    // here by role.
+    if ($recipientRole === 'hr' || $recipientRole === 'admin') {
+        $notifyStmt = $pdo->prepare("SELECT id FROM users WHERE role = :role AND is_active = 1");
+        $notifyStmt->execute([':role' => $recipientRole]);
+
         $insertNotif = $pdo->prepare(
             'INSERT INTO notifications (user_id, type, message, ticket_type, ticket_id, is_read)
              VALUES (:user_id, :type, :message, :ticket_type, :ticket_id, :is_read)'

@@ -1,0 +1,634 @@
+/* ============================================================
+   BISU COMPONENT LIBRARY
+   ============================================================
+   Requires bisu-tokens.css.
+
+   Every class here is namespaced `.ui-`. Nothing in this file
+   matches existing markup, so loading it changes no current
+   page — it is the vocabulary pages migrate ONTO, one at a
+   time, rather than a set of overrides applied to them.
+
+   The audit found one concept implemented many ways: 18+ button
+   classes, 3 badge systems, 5 alert systems, and two spellings
+   of the same modal. Each block below replaces one of those
+   families with a single definition.
+
+   Aliasing the old class names onto these is deliberately NOT
+   done here — that is a visual change and belongs in its own
+   reviewable step.
+   ============================================================ */
+
+/* ============================================================
+   BUTTONS
+   ============================================================
+   Four variants covering every real use in the app, three
+   sizes, one focus treatment.
+
+     .ui-btn                 base, required
+     .ui-btn--primary        one per screen
+     .ui-btn--secondary      supporting action
+     .ui-btn--ghost          tertiary / cancel
+     .ui-btn--danger         destructive
+     .ui-btn--sm / --lg      32px / 44px, default 38px
+     .ui-btn--block          full width
+   ============================================================ */
+
+.ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bisu-space-2);
+    height: 38px;
+    padding: 0 var(--bisu-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--bisu-radius-md);
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-base);
+    font-weight: var(--bisu-weight-semibold);
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--bisu-duration-fast) var(--bisu-ease),
+                border-color var(--bisu-duration-fast) var(--bisu-ease),
+                color var(--bisu-duration-fast) var(--bisu-ease);
+}
+
+.ui-btn:focus-visible {
+    outline: var(--bisu-focus-ring-width) solid var(--bisu-focus-ring);
+    outline-offset: var(--bisu-focus-ring-offset);
+}
+
+/* Disabled must look unavailable AND stay readable — an opacity
+   so low the label cannot be read is its own accessibility bug. */
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.ui-btn--primary            { background: var(--bisu-primary-600); color: var(--bisu-text-inverse); }
+.ui-btn--primary:hover      { background: var(--bisu-primary-700); }
+
+.ui-btn--secondary          { background: var(--bisu-surface); color: var(--bisu-primary-600); border-color: var(--bisu-primary-600); }
+.ui-btn--secondary:hover    { background: var(--bisu-primary-50); }
+
+.ui-btn--ghost              { background: transparent; color: var(--bisu-text-secondary); border-color: var(--bisu-border-strong); }
+.ui-btn--ghost:hover        { background: var(--bisu-surface-sunken); color: var(--bisu-text); }
+
+.ui-btn--danger             { background: var(--bisu-danger-600); color: var(--bisu-text-inverse); }
+.ui-btn--danger:hover       { background: #991B1B; }
+
+.ui-btn--sm    { height: 32px; padding: 0 var(--bisu-space-3); font-size: var(--bisu-text-xs); }
+.ui-btn--lg    { height: 44px; padding: 0 var(--bisu-space-5); font-size: var(--bisu-text-md); }
+.ui-btn--block { width: 100%; }
+
+/* Icon-only button. The 36px box keeps the pointer target above
+   the 24x24 CSS px minimum (WCAG 2.2 target size) even when the
+   glyph inside is small. Such a button REQUIRES an aria-label. */
+.ui-btn--icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+}
+
+/* Loading state: the caller sets aria-busy, so assistive tech is
+   told what the spinner shows sighted users. */
+.ui-btn[aria-busy="true"] {
+    position: relative;
+    color: transparent;
+    pointer-events: none;
+}
+
+.ui-btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentcolor;
+    border-top-color: transparent;
+    border-radius: var(--bisu-radius-full);
+    animation: ui-spin 600ms linear infinite;
+    color: var(--bisu-text-inverse);
+}
+
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   BADGES
+   ============================================================
+   Replaces .badge / .status-badge / .status-pill.
+
+   A badge always pairs its colour with a text label, so status
+   is never communicated by colour alone (WCAG 1.4.1). Use
+   .ui-badge__dot only in addition to that label, never instead.
+   ============================================================ */
+
+.ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bisu-space-1);
+    padding: 3px var(--bisu-space-2);
+    border-radius: var(--bisu-radius-sm);
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text-secondary);
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-xs);
+    font-weight: var(--bisu-weight-semibold);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.ui-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--bisu-radius-full);
+    background: currentcolor;
+    flex: none;
+}
+
+.ui-badge--success { background: var(--bisu-success-50); color: var(--bisu-success-text); }
+.ui-badge--warning { background: var(--bisu-warning-50); color: var(--bisu-warning-text); }
+.ui-badge--danger  { background: var(--bisu-danger-50);  color: var(--bisu-danger-text);  }
+.ui-badge--info    { background: var(--bisu-info-50);    color: var(--bisu-info-text);    }
+.ui-badge--pill    { border-radius: var(--bisu-radius-full); padding: 3px var(--bisu-space-3); }
+
+/* ============================================================
+   ALERTS
+   ============================================================
+   Replaces .flash / .notice / .flash-msg / .flash-card.
+
+   Put role="alert" (or aria-live="polite") on the element so a
+   screen reader announces it; colour and an icon alone reach
+   nobody using one.
+   ============================================================ */
+
+.ui-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--bisu-space-3);
+    padding: var(--bisu-space-3) var(--bisu-space-4);
+    border: 1px solid var(--bisu-border);
+    border-left: 3px solid var(--bisu-text-muted);
+    border-radius: var(--bisu-radius-md);
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text);
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-base);
+    line-height: var(--bisu-leading-normal);
+}
+
+.ui-alert__icon  { flex: none; font-size: var(--bisu-text-lg); line-height: 1.2; }
+.ui-alert__title { font-weight: var(--bisu-weight-semibold); margin-bottom: 2px; }
+.ui-alert__body  { color: var(--bisu-text-secondary); }
+
+.ui-alert--success { background: var(--bisu-success-50); border-color: var(--bisu-success-600); border-left-color: var(--bisu-success-600); color: var(--bisu-success-text); }
+.ui-alert--warning { background: var(--bisu-warning-50); border-color: var(--bisu-warning-600); border-left-color: var(--bisu-warning-600); color: var(--bisu-warning-text); }
+.ui-alert--danger  { background: var(--bisu-danger-50);  border-color: var(--bisu-danger-600);  border-left-color: var(--bisu-danger-600);  color: var(--bisu-danger-text);  }
+.ui-alert--info    { background: var(--bisu-info-50);    border-color: var(--bisu-info-600);    border-left-color: var(--bisu-info-600);    color: var(--bisu-info-text);    }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+
+.ui-card {
+    background: var(--bisu-surface);
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-lg);
+    box-shadow: var(--bisu-elev-low);
+}
+
+.ui-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bisu-space-3);
+    padding: var(--bisu-space-4) var(--bisu-space-5);
+    border-bottom: 1px solid var(--bisu-border);
+}
+
+.ui-card__title {
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-xl);
+    font-weight: var(--bisu-weight-semibold);
+    color: var(--bisu-text);
+    line-height: var(--bisu-leading-tight);
+}
+
+.ui-card__subtitle { font-size: var(--bisu-text-sm); color: var(--bisu-text-muted); margin-top: 2px; }
+.ui-card__body     { padding: var(--bisu-space-5); }
+.ui-card__footer   { padding: var(--bisu-space-4) var(--bisu-space-5); border-top: 1px solid var(--bisu-border); background: var(--bisu-surface-sunken); }
+
+/* Yellow earns its place here: a single accent bar marking the
+   one card that needs attention. It carries no text, so
+   full-strength accent is safe. */
+.ui-card--attention { border-left: 4px solid var(--bisu-accent-500); }
+
+/* ============================================================
+   STAT TILE
+   ============================================================
+   The figure is the content; everything else is support. Digits
+   use the data face with tabular numerals so a dashboard does
+   not jitter as counts change.
+   ============================================================ */
+
+.ui-stat { display: flex; align-items: center; gap: var(--bisu-space-4); }
+
+.ui-stat__icon {
+    width: 44px; height: 44px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--bisu-radius-lg);
+    background: var(--bisu-primary-50);
+    color: var(--bisu-primary-600);
+    font-size: var(--bisu-text-xl);
+}
+
+.ui-stat__label {
+    font-size: var(--bisu-text-xs);
+    font-weight: var(--bisu-weight-semibold);
+    color: var(--bisu-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: var(--bisu-space-1);
+}
+
+.ui-stat__value {
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-3xl);
+    font-weight: var(--bisu-weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--bisu-text);
+    line-height: 1;
+}
+
+.ui-stat__meta { font-size: var(--bisu-text-sm); color: var(--bisu-text-muted); margin-top: var(--bisu-space-1); }
+
+.ui-stat__icon--success { background: var(--bisu-success-50); color: var(--bisu-success-text); }
+.ui-stat__icon--warning { background: var(--bisu-warning-50); color: var(--bisu-warning-text); }
+.ui-stat__icon--danger  { background: var(--bisu-danger-50);  color: var(--bisu-danger-text);  }
+
+/* ============================================================
+   FORM FIELDS
+   ============================================================ */
+
+.ui-field       { display: flex; flex-direction: column; gap: var(--bisu-space-2); }
+
+.ui-field__label {
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-xs);
+    font-weight: var(--bisu-weight-semibold);
+    color: var(--bisu-text-secondary);
+}
+
+/* Required is marked in TEXT, not by a red asterisk alone —
+   colour and glyph shape are not available to every user. */
+.ui-field__required { color: var(--bisu-danger-600); font-weight: var(--bisu-weight-bold); }
+.ui-field__required::after { content: " (required)"; font-size: var(--bisu-text-xs); font-weight: var(--bisu-weight-normal); color: var(--bisu-text-muted); }
+
+.ui-input,
+.ui-select,
+.ui-textarea {
+    width: 100%;
+    padding: 9px var(--bisu-space-3);
+    border: 1px solid var(--bisu-border-field);
+    border-radius: var(--bisu-radius-md);
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text);
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-base);
+    line-height: var(--bisu-leading-normal);
+    transition: background var(--bisu-duration-fast) var(--bisu-ease),
+                border-color var(--bisu-duration-fast) var(--bisu-ease);
+}
+
+.ui-textarea { min-height: 110px; resize: vertical; }
+
+.ui-input:hover,
+.ui-select:hover,
+.ui-textarea:hover { background: var(--bisu-surface-hover); }
+
+/* Three simultaneous signals on focus — fill, border and halo —
+   so the state survives greyscale and colour-blind viewing. */
+.ui-input:focus,
+.ui-select:focus,
+.ui-textarea:focus {
+    background: var(--bisu-surface);
+    border-color: var(--bisu-primary-600);
+    box-shadow: var(--bisu-focus-halo);
+    outline: none;
+}
+
+.ui-input:disabled,
+.ui-select:disabled,
+.ui-textarea:disabled {
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text-on-field);
+    border-color: var(--bisu-border-strong);
+    cursor: not-allowed;
+}
+
+/* Invalid state pairs colour with a message the field points at
+   via aria-describedby — the red border is the echo, not the
+   notification. */
+.ui-input[aria-invalid="true"],
+.ui-select[aria-invalid="true"],
+.ui-textarea[aria-invalid="true"] { border-color: var(--bisu-danger-600); }
+
+.ui-field__help  { font-size: var(--bisu-text-xs); color: var(--bisu-text-muted); }
+.ui-field__error { display: flex; align-items: center; gap: var(--bisu-space-1); font-size: var(--bisu-text-xs); font-weight: var(--bisu-weight-medium); color: var(--bisu-danger-text); }
+
+/* ============================================================
+   CHECKBOX AND RADIO
+   ============================================================
+   The audit found zero custom styling, so these fall back to
+   browser defaults that look unfinished beside everything else.
+   accent-color keeps the NATIVE control — and therefore native
+   keyboard behaviour and screen-reader semantics — while taking
+   the brand colour.
+   ============================================================ */
+
+.ui-check {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--bisu-space-2);
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-base);
+    color: var(--bisu-text);
+    cursor: pointer;
+}
+
+.ui-check input[type="checkbox"],
+.ui-check input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--bisu-primary-600);
+    flex: none;
+    cursor: pointer;
+}
+
+.ui-check input:focus-visible {
+    outline: var(--bisu-focus-ring-width) solid var(--bisu-focus-ring);
+    outline-offset: var(--bisu-focus-ring-offset);
+}
+
+/* ============================================================
+   SEARCH BOX
+   ============================================================
+   The wrapper is the control, so it carries the border and the
+   focus ring; the inner input stays transparent or it paints a
+   second rectangle inside.
+   ============================================================ */
+
+.ui-search {
+    display: flex;
+    align-items: center;
+    gap: var(--bisu-space-2);
+    padding: 0 var(--bisu-space-3);
+    height: 38px;
+    border: 1px solid var(--bisu-border-field);
+    border-radius: var(--bisu-radius-md);
+    background: var(--bisu-surface-sunken);
+}
+
+.ui-search:focus-within { background: var(--bisu-surface); border-color: var(--bisu-primary-600); box-shadow: var(--bisu-focus-halo); }
+.ui-search__icon  { color: var(--bisu-text-muted); flex: none; }
+.ui-search__input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-family: var(--bisu-font-data); font-size: var(--bisu-text-base); color: var(--bisu-text); }
+.ui-search__input::placeholder { color: var(--bisu-text-on-field); opacity: 1; }
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+.ui-table { width: 100%; border-collapse: collapse; font-family: var(--bisu-font-data); font-size: var(--bisu-text-sm); }
+
+.ui-table th {
+    position: sticky;
+    top: 0;
+    z-index: var(--bisu-z-base);
+    padding: var(--bisu-space-3);
+    background: var(--bisu-surface-sunken);
+    border-bottom: 1px solid var(--bisu-border-strong);
+    color: var(--bisu-text-secondary);
+    font-size: var(--bisu-text-xs);
+    font-weight: var(--bisu-weight-semibold);
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.ui-table td { padding: var(--bisu-space-3); border-bottom: 1px solid var(--bisu-border); color: var(--bisu-text-secondary); vertical-align: middle; }
+.ui-table tbody tr:nth-child(even) { background: rgba(241, 243, 250, 0.55); }
+.ui-table tbody tr:hover           { background: var(--bisu-primary-50); }
+
+/* Counts, dates, ticket numbers: fixed-width digits so columns
+   line up and values do not shift as data changes. */
+.ui-table__num { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Sort affordance. aria-sort on the th is what actually conveys
+   state; this only makes it visible. */
+.ui-table th[aria-sort] { cursor: pointer; }
+.ui-table th[aria-sort="ascending"]::after  { content: " \2191"; }
+.ui-table th[aria-sort="descending"]::after { content: " \2193"; }
+
+.ui-table__wrap { overflow-x: auto; border-radius: var(--bisu-radius-lg); }
+
+/* ============================================================
+   EMPTY AND LOADING STATES
+   ============================================================
+   33 empty states exist as bare text and there are no loading
+   placeholders at all. An empty state should say what is
+   missing and what to do next.
+   ============================================================ */
+
+.ui-empty { display: flex; flex-direction: column; align-items: center; gap: var(--bisu-space-2); padding: var(--bisu-space-12) var(--bisu-space-5); text-align: center; }
+.ui-empty__icon  { font-size: 40px; color: var(--bisu-border-field); }
+.ui-empty__title { font-family: var(--bisu-font-ui); font-size: var(--bisu-text-md); font-weight: var(--bisu-weight-semibold); color: var(--bisu-text-secondary); }
+.ui-empty__body  { font-size: var(--bisu-text-base); color: var(--bisu-text-muted); max-width: 42ch; }
+
+.ui-skeleton {
+    background: linear-gradient(90deg, var(--bisu-surface-sunken) 25%, var(--bisu-surface-hover) 37%, var(--bisu-surface-sunken) 63%);
+    background-size: 400% 100%;
+    animation: ui-shimmer 1400ms ease infinite;
+    border-radius: var(--bisu-radius-sm);
+}
+
+.ui-skeleton--text { height: 12px; margin: var(--bisu-space-2) 0; }
+.ui-skeleton--line { height: 38px; }
+
+@keyframes ui-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* ============================================================
+   MODAL
+   ============================================================
+   Replaces the modal-content / modal-card / modal-body split.
+   Markup should carry role="dialog" aria-modal="true" and a
+   label, and must return focus to its trigger on close.
+   ============================================================ */
+
+.ui-modal__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--bisu-z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--bisu-space-4);
+    background: rgba(17, 24, 39, 0.45);
+}
+
+.ui-modal {
+    position: relative;
+    z-index: var(--bisu-z-modal);
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bisu-surface);
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-xl);
+    box-shadow: var(--bisu-elev-high);
+}
+
+.ui-modal__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--bisu-space-3); padding: var(--bisu-space-5); border-bottom: 1px solid var(--bisu-border); }
+.ui-modal__title  { font-family: var(--bisu-font-ui); font-size: var(--bisu-text-lg); font-weight: var(--bisu-weight-semibold); color: var(--bisu-text); }
+.ui-modal__body   { padding: var(--bisu-space-5); font-size: var(--bisu-text-base); color: var(--bisu-text-secondary); line-height: var(--bisu-leading-normal); }
+.ui-modal__footer { display: flex; justify-content: flex-end; gap: var(--bisu-space-2); padding: var(--bisu-space-4) var(--bisu-space-5); border-top: 1px solid var(--bisu-border); background: var(--bisu-surface-sunken); }
+
+/* ============================================================
+   DROPDOWN
+   ============================================================ */
+
+.ui-dropdown {
+    min-width: 200px;
+    padding: var(--bisu-space-1);
+    background: var(--bisu-surface);
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-lg);
+    box-shadow: var(--bisu-elev-mid);
+    z-index: var(--bisu-z-dropdown);
+}
+
+.ui-dropdown__item {
+    display: flex;
+    align-items: center;
+    gap: var(--bisu-space-2);
+    width: 100%;
+    padding: var(--bisu-space-2) var(--bisu-space-3);
+    border: 0;
+    border-radius: var(--bisu-radius-md);
+    background: transparent;
+    color: var(--bisu-text-secondary);
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-base);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ui-dropdown__item:hover { background: var(--bisu-primary-50); color: var(--bisu-primary-700); }
+.ui-dropdown__item--danger { color: var(--bisu-danger-text); }
+.ui-dropdown__item--danger:hover { background: var(--bisu-danger-50); }
+.ui-dropdown__sep { height: 1px; margin: var(--bisu-space-1) 0; background: var(--bisu-border); }
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+
+.ui-pagination { display: flex; align-items: center; gap: var(--bisu-space-1); }
+
+.ui-pagination__item {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 var(--bisu-space-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-md);
+    background: var(--bisu-surface);
+    color: var(--bisu-text-secondary);
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+
+.ui-pagination__item:hover { background: var(--bisu-primary-50); border-color: var(--bisu-primary-100); }
+
+/* aria-current="page" is what conveys the position; the fill
+   only makes it visible. */
+.ui-pagination__item[aria-current="page"] { background: var(--bisu-primary-600); border-color: var(--bisu-primary-600); color: var(--bisu-text-inverse); font-weight: var(--bisu-weight-semibold); }
+.ui-pagination__item[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+
+/* ============================================================
+   SKIP LINK
+   ============================================================
+   Every page carries a persistent sidebar of ~8 links plus a
+   topbar. Without this, a keyboard user tabs through all of it
+   on every navigation. Visible only when focused.
+   ============================================================ */
+
+.ui-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: var(--bisu-z-toast);
+    padding: var(--bisu-space-3) var(--bisu-space-4);
+    background: var(--bisu-primary-600);
+    color: var(--bisu-text-inverse);
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-base);
+    font-weight: var(--bisu-weight-semibold);
+    text-decoration: none;
+    border-radius: 0 0 var(--bisu-radius-md) 0;
+}
+
+.ui-skip-link:focus { left: 0; }
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+/* Available to screen readers, invisible on screen. */
+.ui-sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ui-tabular { font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================
+   The spinner and shimmer above are the only looping animations
+   in this file; both stop here.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    .ui-btn[aria-busy="true"]::after,
+    .ui-skeleton {
+        animation: none;
+    }
+    .ui-skeleton { background: var(--bisu-surface-sunken); }
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+    .ui-card,
+    .ui-table th,
+    .ui-table tbody tr:nth-child(even) {
+        background: #fff !important;
+        box-shadow: none !important;
+    }
+    .ui-skip-link,
+    .ui-pagination { display: none !important; }
+}

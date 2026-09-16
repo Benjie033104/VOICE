@@ -249,12 +249,12 @@ function render_report_period_widget(PDO $pdo, ?int $collegeId, string $currentR
     .rpt-stat-delta.down::before { content:'\25BC\0020'; font-size:10px; }
     .rpt-table-wrap { max-height:320px; overflow-y:auto; border:1px solid #f0f1f3; border-radius:8px; }
     .rpt-table { width:100%; border-collapse:collapse; }
-    .rpt-table th { position:sticky; top:0; background:#fafafa; text-align:left; font-size:11px; color:#9ca3af; text-transform:uppercase; padding:8px 12px; border-bottom:1px solid #f0f1f3; }
+    .rpt-table th { position:sticky; top:0; background:#fafafa; text-align:left; font-size:11px; color:#6B7280; text-transform:uppercase; padding:8px 12px; border-bottom:1px solid #f0f1f3; }
     .rpt-table td { padding:8px 12px; font-size:13px; color:#374151; border-bottom:1px solid #f9f9f9; font-variant-numeric:tabular-nums; }
     .rpt-table td:last-child, .rpt-table th:last-child { text-align:right; }
     .rpt-bar-cell { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
     .rpt-bar-track { flex:1; max-width:140px; height:6px; background:#f0f1f3; border-radius:999px; overflow:hidden; }
-    .rpt-bar-fill { display:block; height:100%; background:#6d28d9; border-radius:999px; }
+    .rpt-bar-fill { display:block; height:100%; background:#4338CA; border-radius:999px; }
     .rpt-bar-value { min-width:28px; text-align:right; font-weight:600; color:#111827; }
     </style>
     <?php

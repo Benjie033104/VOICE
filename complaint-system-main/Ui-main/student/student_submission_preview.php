@@ -150,6 +150,36 @@ $mode = normalize_mode((string)($_GET['mode'] ?? $_POST['mode'] ?? 'complaint'))
 // year is selected (the "File Complaint" / "Send Suggestion" nav is already
 // locked in that state).
 require_once __DIR__ . '/../school_year_helpers.php';
+
+/**
+ * Human-readable label for a stored suggestion destination.
+ *
+ * The suggestion form stores its choice in the draft's 'office' key. An office
+ * is stored under its own name ("ICT"), while a College Dean's Office is
+ * stored as "college:<id>" — so the raw value is shown as-is for offices, and
+ * resolved to "<CODE> Dean's Office" for colleges. Display only; the
+ * authoritative validation happens in process_suggestion.php.
+ */
+function suggestion_destination_label(PDO $pdo, string $value): string
+{
+    $value = trim($value);
+    if (!preg_match('/^college:(\d+)$/', $value, $matches)) {
+        return $value;
+    }
+
+    try {
+        $stmt = $pdo->prepare('SELECT code FROM colleges WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => (int)$matches[1]]);
+        $code = trim((string)$stmt->fetchColumn());
+        if ($code !== '') {
+            return $code . " Dean's Office";
+        }
+    } catch (PDOException $e) {
+    }
+
+    return $value;
+}
+
 $svStudentProfileId = sy_resolve_student_profile_id($pdo);
 $svSchoolYearCurrent = sy_current($pdo);
 $svSchoolYearSelected = $svStudentProfileId > 0 ? sy_get_selected($pdo, $svStudentProfileId) : $svSchoolYearCurrent;
@@ -238,7 +268,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $draft = [
                 'office' => trim((string)($_POST['office'] ?? '')),
-                'subject' => trim((string)($_POST['subject'] ?? ($_POST['office'] ?? ''))),
+                // The suggestion form has no separate title field, so the
+                // subject falls back to the chosen destination. Run it through
+                // the label helper so a Dean destination is stored as
+                // "CCIS Dean's Office" rather than the raw "college:1" value.
+                // An office destination is returned unchanged, so ICT/Library
+                // subjects stay exactly as they were.
+                'subject' => trim((string)($_POST['subject'] ?? suggestion_destination_label($pdo, (string)($_POST['office'] ?? '')))),
                 'description' => trim((string)($_POST['description'] ?? '')),
                 'terms_agreement_accepted' => isset($_POST['terms_agreement_accepted']) ? '1' : '',
             ];
@@ -287,12 +323,12 @@ if ($mode === 'suggestion') {
 // Complaints only: there is no category dropdown anymore - the AI decides
 // the category automatically from the written text (shown for
 // transparency below, informational only). Routing itself depends only on
-// who is being reported - faculty/staff always goes to the SAS Office
-// (Admin), a fellow student always goes to the reporting student's own
-// college dean - matching process_complaint.php exactly.
+// who is being reported - a complaint about a faculty member goes to HR,
+// anything else goes to the SAS Office (Admin) - matching
+// process_complaint.php exactly.
 $aiClassification = null;
 $aiUrgency = null;
-$aiRouteRole = null; // 'dean' | 'admin'
+$aiRouteRole = null; // 'hr' | 'admin'
 $isSpamBlocked = false;
 if ($mode === 'complaint') {
     require_once __DIR__ . '/../complaint_ai_helpers.php';
@@ -336,10 +372,10 @@ if ($mode === 'complaint') {
     }
 
     $previewReportedTypeForRoute = (string)($draft['reported_type'] ?? 'student');
-    $aiRouteRole = $previewReportedTypeForRoute === 'faculty' ? 'admin' : 'dean';
+    $aiRouteRole = $previewReportedTypeForRoute === 'faculty' ? 'hr' : 'admin';
 }
-$aiRouteFieldLabel = $aiRouteRole === 'dean' ? 'College Dean' : ($aiRouteRole === 'admin' ? 'SAS Office (Admin)' : 'Pending review');
-$aiRouteSentenceLabel = $aiRouteRole === 'dean' ? 'your college dean' : ($aiRouteRole === 'admin' ? 'the SAS Office (Admin)' : null);
+$aiRouteFieldLabel = $aiRouteRole === 'hr' ? 'HR Office' : ($aiRouteRole === 'admin' ? 'SAS Office (Admin)' : 'Pending review');
+$aiRouteSentenceLabel = $aiRouteRole === 'hr' ? 'the HR Office' : ($aiRouteRole === 'admin' ? 'the SAS Office (Admin)' : null);
 
 $labels = $mode === 'complaint'
     ? [
@@ -382,13 +418,13 @@ body { background: #f4f6fb; color: #1f2937; }
 .full { grid-column: 1 / -1; }
 .badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
 .badge-general { background: #2563eb; }
-.badge-college { background: #7c3aed; }
+.badge-college { background: #4F46E5; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
 .btn { border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
 .btn-edit { background: #e5e7eb; color: #111827; }
 .btn-edit:hover { background: #d1d5db; }
-.btn-proceed { background: #10b981; color: white; }
-.btn-proceed:hover { background: #059669; }
+.btn-proceed { background: #15803D; color: white; }
+.btn-proceed:hover { background: #15803D; }
 .notice { margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; }
 .notice.error { background: #fff1f2; color: #b91c1c; border: 1px solid #fecdd3; }
 .notice.success { background: #ecfdf5; color: #166534; border: 1px solid #bbf7d0; }
@@ -495,7 +531,7 @@ body { background: #f4f6fb; color: #1f2937; }
                     <div class="field full"><div class="field-label">Desired Outcome</div><div class="field-value"><?php echo field((string)($draft['desired_outcome'] ?? '')); ?></div></div>
                     <div class="field full"><div class="field-label">Supporting File</div><div class="field-value"><?php echo !empty($draft['attachment_name']) ? field((string)$draft['attachment_name']) : 'No file attached'; ?></div></div>
                 <?php else: ?>
-                    <div class="field"><div class="field-label">Office</div><div class="field-value"><?php echo field((string)($draft['office'] ?? '')); ?></div></div>
+                    <div class="field"><div class="field-label">Destination</div><div class="field-value"><?php echo field(suggestion_destination_label($pdo, (string)($draft['office'] ?? ''))); ?></div></div>
                     <div class="field full"><div class="field-label">Idea Title</div><div class="field-value"><?php echo field((string)($draft['subject'] ?? '')); ?></div></div>
                     <div class="field full"><div class="field-label">Detailed Suggestion</div><div class="field-value"><?php echo field((string)($draft['description'] ?? '')); ?></div></div>
                     <div class="field full"><div class="field-label">Supporting File</div><div class="field-value"><?php echo !empty($draft['attachment_name']) ? field((string)$draft['attachment_name']) : 'No file attached'; ?></div></div>

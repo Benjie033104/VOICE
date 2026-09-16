@@ -14,7 +14,7 @@ $current = basename($_SERVER['PHP_SELF']);
 .menu { list-style: none; padding: 20px; margin: 0; display: flex; flex-direction: column; min-height: calc(100vh - 61px - 40px); }
 .menu li { margin-bottom: 8px; }
 .menu li a { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; text-decoration: none; color: #374151; transition: 0.3s; }
-.menu li a:hover, .menu li a.active { background: #6d28d9; color: #fff; }
+.menu li a:hover, .menu li a.active { background: #4338CA; color: #fff; }
 .mobile-sidebar-overlay { display: none; }
 @media (max-width: 1024px) {
     .sidebar { display: flex; transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 6px 0 20px rgba(0, 0, 0, 0.12); }

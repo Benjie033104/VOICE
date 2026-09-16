@@ -257,6 +257,6 @@ function groq_language_styles(): string
     $printed = true;
 
     return '<style>
-    .lang-chip { display:inline-block; margin-top:4px; margin-left:4px; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; white-space:nowrap; background:#ede9fe; color:#5b21b6; }
+    .lang-chip { display:inline-block; margin-top:4px; margin-left:4px; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; white-space:nowrap; background:#E0E7FF; color:#3730A3; }
     </style>';
 }

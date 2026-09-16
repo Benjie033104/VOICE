@@ -63,7 +63,7 @@ body { margin: 0; background: #f4f6fb; color: #1f2937; }
 .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
 h1 { margin: 0; font-size: 24px; }
 .subtitle { color: #6b7280; margin: 5px 0 0; font-size: 13px; }
-.back { color: #6d28d9; text-decoration: none; font-size: 13px; font-weight: 600; }
+.back { color: #4338CA; text-decoration: none; font-size: 13px; font-weight: 600; }
 .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 22px; margin-bottom: 18px; box-shadow: 0 4px 15px rgba(0,0,0,.03); }
 .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
 .detail label { display: block; color: #6b7280; font-size: 12px; margin-bottom: 5px; }

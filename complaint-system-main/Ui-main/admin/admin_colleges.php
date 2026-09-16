@@ -361,7 +361,6 @@ try {
 
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-body { background: #f4f6fb; }
 
 /* ===== MAIN CONTENT ===== */
 .main {
@@ -392,7 +391,7 @@ body { background: #f4f6fb; }
 
 .btn-add {
     display: flex; align-items: center; gap: 6px; padding: 10px 20px; border: none;
-    border-radius: 8px; font-size: 14px; background: #6d28d9; color: #fff; cursor: pointer;
+    border-radius: 8px; font-size: 14px; background: #4338CA; color: #fff; cursor: pointer;
 }
 
 /* TABLE & PROGRAM TAGS */
@@ -426,14 +425,14 @@ td { padding: 15px 0; font-size: 13px; color: #444; border-bottom: 1px solid #f9
 }
 
 .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.status-active { background: #d1fae5; color: #059669; }
+.status-active { background: #d1fae5; color: #15803D; }
 
 .action-btns { display: flex; gap: 8px; }
 .btn-icon {
     display: inline-flex; align-items: center; justify-content: center;
     width: 30px; height: 30px; border-radius: 6px; color: #fff; text-decoration: none; font-size: 16px;
 }
-.btn-prog { background: #10b981; cursor: pointer; border: none; }
+.btn-prog { background: #15803D; cursor: pointer; border: none; }
 .btn-edit { background: #f59e0b; }
 .btn-delete { background: #ef4444; }
 
@@ -452,7 +451,7 @@ td { padding: 15px 0; font-size: 13px; color: #444; border-bottom: 1px solid #f9
 
 .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
 .btn-cancel { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; background: #f4f6fb; }
-.btn-submit { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; background: #4F8CFF; color: #fff; }
+.btn-submit { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; background: #4338CA; color: #fff; }
 
 .flash-msg {
     margin-bottom: 14px;
@@ -668,7 +667,7 @@ td { padding: 15px 0; font-size: 13px; color: #444; border-bottom: 1px solid #f9
 <div class="modal-overlay" id="addProgramModal">
     <div class="modal-content">
         <div class="modal-header" style="display:flex; justify-content:space-between;">
-            <h3>Add Program to <span id="displayCollegeCode" style="color:#4F8CFF;"></span></h3>
+            <h3>Add Program to <span id="displayCollegeCode" style="color:#4338CA;"></span></h3>
             <i class='bx bx-x' style="cursor:pointer; font-size:24px;" onclick="closeModal('addProgramModal')"></i>
         </div>
         <form action="" method="POST">
@@ -686,7 +685,7 @@ td { padding: 15px 0; font-size: 13px; color: #444; border-bottom: 1px solid #f9
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-cancel" onclick="closeModal('addProgramModal')">Cancel</button>
-                <button type="submit" class="btn-submit" style="background:#10b981;">Save Program</button>
+                <button type="submit" class="btn-submit" style="background:#15803D;">Save Program</button>
             </div>
         </form>
     </div>

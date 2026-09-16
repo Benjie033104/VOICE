@@ -184,15 +184,14 @@ try {
 <style>
 /* Small reset to match other pages (copied from dean) */
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-body { background: #f4f6fb; }
 .main { margin-left: 260px; margin-top: 61px; padding: 25px; min-height: calc(100vh - 61px); }
 .main .card, .main .ticket-header, .main .timeline { max-width: 980px; margin: 0 auto; }
 .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; box-shadow: 0 6px 18px rgba(15,23,42,0.04); }
-.avatar-circle { width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: #6b46c1; color: #fff; font-weight: 700; font-size: 14px; border: 1px solid #eef2ff; flex-shrink: 0; }
+.avatar-circle { width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: #3730A3; color: #fff; font-weight: 700; font-size: 14px; border: 1px solid #eef2ff; flex-shrink: 0; }
 .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 .feedback-reply { background:#f8fafc; border-color:#eef2ff; }
-.feedback-reply.current-user-reply { margin-left: auto; max-width: 80%; background: #ede9fe !important; border-color: #c4b5fd !important; color: #4c1d95 !important; }
-.feedback-reply.current-user-reply .avatar-circle { background: #7c3aed; border-color: #c4b5fd; }
+.feedback-reply.current-user-reply { margin-left: auto; max-width: 80%; background: #E0E7FF !important; border-color: #c4b5fd !important; color: #4c1d95 !important; }
+.feedback-reply.current-user-reply .avatar-circle { background: #4F46E5; border-color: #c4b5fd; }
 /* Feedback & timeline styles (copied from dean) */
 .feedback-badge { display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
 .feedback-badge.satisfied { background: #dcfce7; color: #065f46; }
@@ -205,7 +204,7 @@ body { background: #f4f6fb; }
 .section-title { font-size:14px; font-weight:700; color:#111827; letter-spacing:0.01em; }
 .timeline-list { display:flex; flex-direction:column; gap:14px; }
 .timeline-entry { display:flex; gap:12px; align-items:flex-start; }
-.timeline-avatar { width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#6b46c1; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
+.timeline-avatar { width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#3730A3; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
 .timeline-avatar img { width:100%; height:100%; object-fit:cover; }
 .timeline-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
 .timeline-heading { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -226,7 +225,7 @@ body { background: #f4f6fb; }
 .feedback-panel { border:1px solid #e5e7eb; border-radius:12px; padding:10px; background:#f9fafb; }
 .feedback-summary-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; box-shadow:0 2px 8px rgba(15,23,42,0.04); align-items:stretch; }
 .feedback-summary-top { display:flex; align-items:center; gap:10px; width:100%; }
-.feedback-avatar { width:40px; height:40px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#6b46c1; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
+.feedback-avatar { width:40px; height:40px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#3730A3; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
 .feedback-avatar img { width:100%; height:100%; object-fit:cover; }
 .feedback-summary-info { flex:1; min-width:0; }
 .feedback-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -244,11 +243,11 @@ body { background: #f4f6fb; }
 .status-remarks-card .form-group { margin-bottom:0; }
 .status-remarks-card .form-group label { display:block; font-size:14px; font-weight:700; color:#111827; margin-bottom:10px; }
 .status-remarks-card .form-control { width:100%; max-width:100%; min-width:0; padding:12px 14px; border:1px solid #d1d5db; border-radius:12px; font-size:14px; font-family:'Poppins', sans-serif; color:#111827; background:#ffffff; outline:none; transition:border-color 0.2s ease, box-shadow 0.2s ease; }
-.status-remarks-card .form-control:focus { border-color:#4F8CFF; box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08); }
+.status-remarks-card .form-control:focus { border-color:#4338CA; box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08); }
 .status-remarks-card select.form-control { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: linear-gradient(45deg, transparent 50%, #6b7280 50%), linear-gradient(135deg, #6b7280 50%, transparent 50%); background-position: calc(100% - 18px) 18px, calc(100% - 13px) 18px; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
 .status-remarks-card textarea.form-control { resize:vertical; min-height:150px; line-height:1.7; }
 .status-remarks-actions { display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap; margin-top:10px; }
-.btn { background: #4f8cff; color: #fff; border: none; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 600; }
+.btn { background: #4338CA; color: #fff; border: none; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 600; }
 @media (max-width: 1024px) { .main { margin-left: 0; } .grid { grid-template-columns: 1fr; } .feedback-row { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -275,7 +274,7 @@ body { background: #f4f6fb; }
                 'status-needs-info' => 'background:#fde68a;color:#78350f;',
                 'status-accepted' => 'background:#dbeafe;color:#1d4ed8;',
                 'status-planned' => 'background:#e0e7ff;color:#3730a3;',
-                'status-progress' => 'background:#ede9fe;color:#5b21b6;',
+                'status-progress' => 'background:#E0E7FF;color:#3730A3;',
                 'status-implemented' => 'background:#dcfce7;color:#065f46;',
                 'status-declined' => 'background:#fee2e2;color:#b91c1c;',
             ];
@@ -353,7 +352,7 @@ body { background: #f4f6fb; }
                         <?php echo nl2br(e((string)$adminRemark['message'])); ?>
                     </div>
                     <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">Added: <?php echo e(date('M d, Y h:i A', strtotime((string)$adminRemark['created_at']))); ?></div>
-                    <button type="button" onclick="toggleRemarkEdit()" class="btn" style="background:#6b46c1;color:#fff;border:none;">
+                    <button type="button" onclick="toggleRemarkEdit()" class="btn" style="background:#3730A3;color:#fff;border:none;">
                         <i class='bx bx-edit-alt' style="margin-right:4px;"></i> Edit Remarks
                     </button>
                 </div>

@@ -247,10 +247,6 @@ try {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 /* ===== MAIN CONTENT ===== */
 .main {
     margin-left: 260px;
@@ -320,7 +316,7 @@ body {
     flex: none;
 }
 
-.search-box i { color: #94a3b8; margin-right: 10px; flex-shrink: 0; }
+.search-box i { color: #6B7280; margin-right: 10px; flex-shrink: 0; }
 .search-box input { border: none; background: transparent; outline: none; width: 100%; min-width: 0; font-size: 13px; }
 
 .filter-box select {
@@ -381,7 +377,7 @@ body {
 .date-filter input:focus,
 .filter-box select:focus,
 .filter-box input[name="school_year"]:focus {
-    border-color: #8b5cf6;
+    border-color: #6366F1;
     box-shadow: 0 0 0 2px rgba(139, 92, 246, .12);
 }
 
@@ -400,7 +396,7 @@ body {
 .btn-search {
     height: 40px;
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -410,7 +406,7 @@ body {
     white-space: nowrap;
 }
 
-.btn-search:hover { background: #5d1fa0; }
+.btn-search:hover { background: #3730A3; }
 
 @media (max-width: 900px) {
     .controls-left { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -445,19 +441,19 @@ body {
 }
 
 .tab-btn:hover {
-    color: #4F8CFF;
+    color: #4338CA;
 }
 
 .tab-btn.active {
-    color: #4F8CFF;
-    border-bottom-color: #4F8CFF;
+    color: #4338CA;
+    border-bottom-color: #4338CA;
 }
 
 .btn-search {
     padding: 9px 20px;
     border: none;
     border-radius: 8px;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     font-size: 13px;
     font-family: 'Poppins', sans-serif;
@@ -466,7 +462,7 @@ body {
 }
 
 .btn-search:hover {
-    background: #5d1fa0;
+    background: #3730A3;
     cursor: pointer;
 }
 
@@ -522,15 +518,14 @@ tbody tr:hover td { background: #f9fafb; }
     gap: 5px;
 }
 
-.status-pending     { background: #fffbeb; color: #d97706; }
+.status-pending     { background: #fffbeb; color: #92400E; }
 .status-review      { background: #eff6ff; color: #2563eb; }
 .status-approved    { /* legacy; treated as under_review for dean view */ }
 .status-reviewed { background: #ccfbf1; color: #0f766e; }
 .status-declined    { background: #f3f4f6; color: #4b5563; }
-.status-needs-info  { background: #fef3c7; color: #92400e; }
 .status-accepted    { background: #dbeafe; color: #1d4ed8; }
 .status-planned     { background: #e0e7ff; color: #3730a3; }
-.status-progress    { background: #ede9fe; color: #5b21b6; }
+.status-progress    { background: #E0E7FF; color: #3730A3; }
 .status-implemented { background: #dcfce7; color: #065f46; }
 
 .subject-text { font-weight: 500; color: #1f2937; }
@@ -538,7 +533,7 @@ tbody tr:hover td { background: #f9fafb; }
 
 .btn-manage {
     padding: 8px 15px;
-    background: #6d28d9;
+    background: #4338CA;
     color: white;
     border: none;
     border-radius: 6px;
@@ -551,8 +546,6 @@ tbody tr:hover td { background: #f9fafb; }
     align-items: center;
     gap: 5px;
 }
-
-.btn-manage:hover { background: #5d1fa0; }
 
 /* ===== MODAL ===== */
 .modal-overlay {
@@ -646,8 +639,6 @@ tbody tr:hover td { background: #f9fafb; }
     outline: none;
     transition: 0.2s;
 }
-
-.form-control:focus { border-color: #6d28d9; }
 textarea.form-control { resize: vertical; min-height: 100px; }
 
 .modal-footer {
@@ -675,7 +666,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 
 .btn-save {
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     border: none;
     border-radius: 6px;
     color: #fff;
@@ -687,8 +678,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     gap: 6px;
 }
 
-.btn-save:hover { background: #5d1fa0; }
-
 /* Timeline and Avatar Styles for Response History */
 .avatar-circle {
     width: 40px;
@@ -698,7 +687,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #6b46c1;
+    background: #3730A3;
     color: #fff;
     font-weight: 700;
     border: 1px solid #eef2ff;
@@ -734,7 +723,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     width: 12px;
     height: 12px;
     border-radius: 999px;
-    background: #6b46c1;
+    background: #3730A3;
     margin-top: 6px;
 }
 
@@ -817,7 +806,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #6b46c1;
+    background: #3730A3;
     color: #fff;
     font-weight: 700;
     font-size: 14px;

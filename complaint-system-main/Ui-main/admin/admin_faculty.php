@@ -192,9 +192,9 @@ body { background: #f9fafb; }
 .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .form-group label { display: block; font-size: 12.5px; font-weight: 500; color: #4b5563; margin-bottom: 6px; }
 .input-field { width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13.5px; background: #fff; }
-.input-field:focus { outline: none; border-color: #7c3aed; }
-.btn { padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 600; background: #7c3aed; color: #fff; }
-.btn:hover { background: #6d28d9; }
+.input-field:focus { outline: none; border-color: #4338CA; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
+.btn { padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 600; background: #4F46E5; color: #fff; }
+.btn:hover { background: #4338CA; }
 .btn-secondary { background: #f3f4f6; color: #374151; }
 .btn-danger { background: #fee2e2; color: #b91c1c; }
 .btn-small { padding: 6px 12px; font-size: 12px; }
@@ -202,14 +202,14 @@ body { background: #f9fafb; }
 .flash.success { background: #dcfce7; color: #166534; }
 .flash.error { background: #fee2e2; color: #b91c1c; }
 table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 11.5px; color: #9ca3af; padding: 12px 10px; border-bottom: 2px solid #f3f4f6; text-transform: uppercase; font-weight: 600; }
+th { text-align: left; font-size: 11.5px; color: #6B7280; padding: 12px 10px; border-bottom: 2px solid #f3f4f6; text-transform: uppercase; font-weight: 600; }
 td { padding: 12px 10px; font-size: 13.5px; color: #374151; border-bottom: 1px solid #f9fafb; vertical-align: middle; }
 .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-.badge.active { background: #dcfce7; color: #16a34a; }
+.badge.active { background: #dcfce7; color: #15803D; }
 .badge.inactive { background: #f3f4f6; color: #6b7280; }
 .search-box { display: flex; align-items: center; gap: 8px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; max-width: 320px; }
 .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 13.5px; }
-.muted { color: #9ca3af; }
+.muted { color: #6B7280; }
 @media (max-width: 1024px) { .main { margin-left: 0; } .form-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -274,7 +274,7 @@ td { padding: 12px 10px; font-size: 13.5px; color: #374151; border-bottom: 1px s
             </div>
         </form>
         <p style="font-size:12.5px; color:#6b7280; margin-top:14px;">
-            Adding many at once? Use <a href="admin_setting.php?tab=bulk_upload" style="color:#7c3aed;">Settings &rsaquo; Bulk Upload</a>.
+            Adding many at once? Use <a href="admin_setting.php?tab=bulk_upload" style="color:#4F46E5;">Settings &rsaquo; Bulk Upload</a>.
         </p>
     </div>
 
@@ -301,7 +301,7 @@ td { padding: 12px 10px; font-size: 13.5px; color: #374151; border-bottom: 1px s
             </thead>
             <tbody>
                 <?php if ($facultyRows === []): ?>
-                    <tr><td colspan="7" style="text-align:center; color:#9ca3af; padding:28px;">
+                    <tr><td colspan="7" style="text-align:center; color:#6B7280; padding:28px;">
                         <?php echo $search !== '' ? 'No records match that search.' : 'No faculty or staff records yet. Add one above, or bulk upload a roster.'; ?>
                     </td></tr>
                 <?php else: ?>

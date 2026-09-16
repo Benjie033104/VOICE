@@ -8,7 +8,7 @@
 
 body {
 	font-family: 'Poppins', sans-serif;
-	background: #6d28d9;
+	background: #4338CA;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -115,7 +115,7 @@ body {
 	left: 10px;
 	top: 50%;
 	transform: translateY(-50%);
-	color: #7a8599;
+	color: #6B7280;
 }
 
 .input-wrapper input {
@@ -152,7 +152,7 @@ body {
 	left: 10px;
 	top: 50%;
 	transform: translateY(-50%);
-	color: #7a8599;
+	color: #6B7280;
 	pointer-events: none;
 }
 

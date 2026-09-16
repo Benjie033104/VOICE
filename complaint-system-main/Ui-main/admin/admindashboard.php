@@ -139,10 +139,6 @@ $overdueColleges = $overdueCollegeSql->fetchAll(PDO::FETCH_ASSOC);
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 /* ===== MAIN CONTENT ===== */
 /* pushed right by sidebar width, pushed down by topbar height */
 .main {
@@ -155,7 +151,7 @@ body {
 
 /* ===== DASHBOARD CONTENT ===== */
 .welcome-banner {
-    background: #6d28d9;
+    background: #4338CA;
     border-radius: 16px;
     padding: 30px;
     color: white;
@@ -163,7 +159,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 15px rgba(109, 40, 217, 0.2);
+    box-shadow: 0 4px 15px rgba(67, 56, 202, 0.2);
 }
 
 .welcome-text h1 {
@@ -240,10 +236,10 @@ body {
 .stat-info h3 { font-size: 20px; font-weight: 600; color: #333; margin-bottom: 2px; }
 .stat-info p  { font-size: 12px; color: #888; }
 
-.bg-green  { background: #10b981; }
+.bg-green  { background: #15803D; }
 .bg-blue   { background: #3b82f6; }
 .bg-yellow { background: #f59e0b; }
-.bg-purple { background: #8b5cf6; }
+.bg-purple { background: #6366F1; }
 
 .content-layout {
     display: flex;
@@ -357,8 +353,8 @@ td {
     border: 1px solid #ddd;
 }
 
-.text-green  { color: #10b981; font-weight: 500; }
-.text-yellow { color: #f59e0b; font-weight: 500; }
+.text-green  { color: #15803D; font-weight: 500; }
+.text-yellow { color: #92400E; font-weight: 500; }
 .text-blue   { color: #3b82f6; font-weight: 500; }
 
 .issue-row {

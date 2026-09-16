@@ -122,8 +122,7 @@ body { background: #f4f6fb; color: #1f2937; }
 .panel-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; }
 .panel h1 { margin: 0; font-size: 24px; font-weight: 600; color: #333; }
 .muted { color: #6b7280; font-size: 13px; margin: 4px 0; }
-.btn-add { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; background: #6d28d9; color: #fff; cursor: pointer; }
-.btn-add:hover { background: #5b21b6; }
+.btn-add { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; background: #4338CA; color: #fff; cursor: pointer; }
 .notice { padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
 .success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
 .error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -132,12 +131,11 @@ th { font-size: 11px; color: #6b7280; text-align: left; text-transform: uppercas
 td { padding: 12px 10px; border-bottom: 1px solid #f5f5f5; font-size: 13px; vertical-align: middle; }
 tbody tr:hover { background: #fafafa; }
 .status { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.status-active { background: #d1fae5; color: #059669; }
+.status-active { background: #d1fae5; color: #15803D; }
 .status-inactive { background: #fee2e2; color: #b91c1c; }
 .desc-cell { color: #6b7280; }
-.empty { text-align: center; color: #9ca3af; padding: 24px; }
+.empty { text-align: center; color: #6B7280; padding: 24px; }
 .btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; color: #fff; border: none; font-size: 16px; cursor: pointer; }
-.btn-toggle { background: #f59e0b; }
 .btn-toggle:hover { background: #d97706; }
 
 /* Modal */
@@ -151,13 +149,11 @@ tbody tr:hover { background: #fafafa; }
 .form-group { margin-bottom: 15px; }
 .form-group label { display: block; font-size: 13px; color: #555; margin-bottom: 5px; font-weight: 500; }
 .form-group input, .form-group textarea { width: 100%; padding: 10px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: 'Poppins', sans-serif; outline: none; }
-.form-group input:focus, .form-group textarea:focus { border-color: #6d28d9; }
 .form-group textarea { min-height: 90px; resize: vertical; }
 .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .btn-cancel { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #f4f6fb; color: #555; }
 .btn-cancel:hover { background: #e5e7eb; }
-.btn-submit { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #6d28d9; color: #fff; font-weight: 500; }
-.btn-submit:hover { background: #5b21b6; }
+.btn-submit { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #4338CA; color: #fff; font-weight: 500; }
 
 @media (max-width: 1024px) { .main { margin-left: 0; padding: 16px; } }
 @media (max-width: 700px) { .panel { overflow-x: auto; } table { min-width: 640px; } }

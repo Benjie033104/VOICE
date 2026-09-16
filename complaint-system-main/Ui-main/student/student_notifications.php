@@ -41,14 +41,13 @@ try {
 <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-body { background: #f4f6fb; }
 .notif-page-main { margin-left: 260px; margin-top: 61px; padding: 25px; min-height: calc(100vh - 61px); }
 .notif-page-card { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); overflow: hidden; }
 .notif-page-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 6px; }
 .notif-page-header h1 { font-size: 26px; font-weight: 700; color: #1c1e21; }
 .notif-page-tabs { display: flex; gap: 8px; padding: 14px 24px; }
 .notif-page-tab { border: none; background: transparent; padding: 8px 16px; border-radius: 20px; font-size: 15px; font-weight: 600; color: #65676b; cursor: pointer; font-family: 'Poppins', sans-serif; }
-.notif-page-tab.active { background: #ede9fe; color: #6d28d9; }
+.notif-page-tab.active { background: #E0E7FF; color: #4338CA; }
 .notif-page-tab:hover:not(.active) { background: #f2f2f2; }
 .notif-page-section-label { padding: 10px 24px 6px; font-size: 17px; font-weight: 700; color: #1c1e21; }
 .notif-page-section + .notif-page-section { border-top: 1px solid #eef0f5; }
@@ -59,10 +58,10 @@ body { background: #f4f6fb; }
 .notif-page-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .notif-page-content { flex: 1; min-width: 0; }
 .notif-page-text { font-size: 14px; line-height: 1.4; color: #050505; }
-.notif-page-time { font-size: 13px; color: #6d28d9; font-weight: 600; margin-top: 4px; }
+.notif-page-time { font-size: 13px; color: #4338CA; font-weight: 600; margin-top: 4px; }
 .notif-page-item.read .notif-page-time { color: #65676b; font-weight: 500; }
 .notif-page-dot { width: 10px; height: 10px; border-radius: 50%; background: #1877f2; flex-shrink: 0; margin-top: 18px; }
-.notif-page-empty { text-align: center; color: #9ca3af; padding: 60px 20px; font-size: 14px; }
+.notif-page-empty { text-align: center; color: #6B7280; padding: 60px 20px; font-size: 14px; }
 @media (max-width: 1024px) { .notif-page-main { margin-left: 0; padding: 16px; } }
 </style>
 </head>

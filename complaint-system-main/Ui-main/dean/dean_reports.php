@@ -119,16 +119,17 @@ if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
     [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
 }
 
+// Phase 6: the 'complaints' and 'resolved_complaints' card filters went out
+// with the two complaint KPI cards that set them. A stale bookmark carrying
+// either value now fails this allow-list and falls back to 'All Records'.
 $cardFilter = trim((string)($_GET['card_filter'] ?? ''));
-if (!in_array($cardFilter, ['complaints', 'suggestions', 'reviewed_suggestions', 'resolved_complaints'], true)) {
+if (!in_array($cardFilter, ['suggestions', 'reviewed_suggestions'], true)) {
     $cardFilter = '';
 }
 $cardFilterLabels = [
     '' => 'All Records',
-    'complaints' => 'Complaints',
     'suggestions' => 'Suggestions',
     'reviewed_suggestions' => 'Reviewed Suggestions',
-    'resolved_complaints' => 'Resolved Complaints',
 ];
 
 // ---------------------------------------------------------------------
@@ -138,8 +139,12 @@ $cardFilterLabels = [
 // ahead of $reportRangeStart below, so the AI search can rewrite the dates
 // and have the rest of the page pick the new window up.
 // ---------------------------------------------------------------------
+// Phase 6: 'complaints' is no longer an accepted tab. The Dean does not
+// handle complaints, so the Complaint Reports tab and every code path that
+// built a complaint report from it are gone. ?tab=complaints now fails this
+// allow-list and lands on the Overview, the same as any other bad value.
 $reportTab = (string)($_GET['tab'] ?? 'overview');
-if (!in_array($reportTab, ['overview', 'complaints', 'suggestions'], true)) {
+if (!in_array($reportTab, ['overview', 'suggestions'], true)) {
     $reportTab = 'overview';
 }
 $isReportTab = $reportTab !== 'overview';
@@ -322,11 +327,12 @@ function dean_reports_scoped_count(PDO $pdo, string $table, int $collegeId, int 
     return (int)$stmt->fetchColumn();
 }
 
-$totalComplaints = dean_reports_scoped_count($pdo, 'complaints', $collegeId, $programId, $schoolYear, $semester, $reportRangeStart, $reportRangeEnd);
+// Phase 6: the Complaints and Resolved Complaints KPI counts were removed
+// along with their cards. dean_reports_scoped_count() still accepts
+// 'complaints' as a table, but nothing on this page asks it for one any more.
 $totalSuggestions = dean_reports_scoped_count($pdo, 'suggestions', $collegeId, $programId, $schoolYear, $semester, $reportRangeStart, $reportRangeEnd);
 $reviewedSuggestions = dean_reports_scoped_count($pdo, 'suggestions', $collegeId, $programId, $schoolYear, $semester, $reportRangeStart, $reportRangeEnd, "s.status = 'reviewed'");
-$resolvedComplaints = dean_reports_scoped_count($pdo, 'complaints', $collegeId, $programId, $schoolYear, $semester, $reportRangeStart, $reportRangeEnd, "c.status = 'resolved'");
-$resolvedRate = $totalComplaints > 0 ? (int)round(($resolvedComplaints / $totalComplaints) * 100) : 0;
+$reviewedRate = $totalSuggestions > 0 ? (int)round(($reviewedSuggestions / $totalSuggestions) * 100) : 0;
 
 // ---------------------------------------------------------------------
 // Enrollees Directory — same college/department/school-year scope as the
@@ -352,7 +358,11 @@ if ($q !== '') {
 
 $reportedSubquery = '(SELECT COUNT(*) FROM complaint_student_links csl INNER JOIN complaints rc ON rc.id = csl.complaint_id WHERE csl.student_id = sp.id';
 $complaintsSubquery = '(SELECT COUNT(*) FROM complaints fc WHERE fc.student_id = sp.id';
-$suggestionsSubquery = '(SELECT COUNT(*) FROM suggestions fs WHERE fs.student_id = sp.id';
+// Scoped to this dean's own college as well as to the student: a student can
+// now address a suggestion to a different college's Dean's Office, and that
+// suggestion belongs on that dean's report, not on this one.
+$suggestionsSubquery = '(SELECT COUNT(*) FROM suggestions fs WHERE fs.student_id = sp.id AND fs.college_id = :college_id_suggestions';
+$directoryParams[':college_id_suggestions'] = $collegeId;
 if ($schoolYear !== '') {
     $reportedSubquery .= ' AND rc.school_year = :sy_reported';
     $complaintsSubquery .= ' AND fc.school_year = :sy_filed';
@@ -367,14 +377,14 @@ $suggestionsSubquery .= dean_reports_semester_clause('fs', $semester, $directory
 $reportedSubquery .= dean_reports_range_clause('rc', $reportRangeStart, $reportRangeEnd, $directoryParams, 'range_reported');
 $complaintsSubquery .= dean_reports_range_clause('fc', $reportRangeStart, $reportRangeEnd, $directoryParams, 'range_filed');
 $suggestionsSubquery .= dean_reports_range_clause('fs', $reportRangeStart, $reportRangeEnd, $directoryParams, 'range_suggestions');
-$complaintsSubquery .= $cardFilter === 'resolved_complaints' ? " AND fc.status = 'resolved'" : '';
+// Phase 6: the two complaint card filters are gone, so the only remaining
+// filters are the suggestion ones, and both of them zero out the complaint
+// columns. The former "complaint card zeroes the suggestion column" branch
+// no longer has any filter value that could reach it.
 $suggestionsSubquery .= in_array($cardFilter, ['reviewed_suggestions'], true) ? " AND fs.status = 'reviewed'" : '';
 if (in_array($cardFilter, ['suggestions', 'reviewed_suggestions'], true)) {
     $reportedSubquery .= ' AND 1 = 0';
     $complaintsSubquery .= ' AND 1 = 0';
-}
-if (in_array($cardFilter, ['complaints', 'resolved_complaints'], true)) {
-    $suggestionsSubquery .= ' AND 1 = 0';
 }
 $latestComplaintSubquery = preg_replace('/^\(SELECT COUNT\(\*\)/', '(SELECT MAX(fc.created_at)', $complaintsSubquery);
 $latestSuggestionSubquery = preg_replace('/^\(SELECT COUNT\(\*\)/', '(SELECT MAX(fs.created_at)', $suggestionsSubquery);
@@ -384,6 +394,10 @@ $latestParameterPrefixes = [
     'semester_filed_end' => 'latest_semester_filed_end',
     'range_filed_start' => 'latest_range_filed_start',
     'range_filed_end' => 'latest_range_filed_end',
+    // Placeholders must be unique across the whole statement (the connection
+    // runs with emulated prepares off), so the MAX() copy of the suggestion
+    // subquery gets its own name for the college scope too.
+    'college_id_suggestions' => 'latest_college_id_suggestions',
     'sy_suggestions' => 'latest_sy_suggestions',
     'semester_suggestions_start' => 'latest_semester_suggestions_start',
     'semester_suggestions_end' => 'latest_semester_suggestions_end',
@@ -408,8 +422,10 @@ $suggestionsSubquery .= ') AS suggestions_filed';
 
 $cardActivitySql = '';
 if ($cardFilter !== '') {
-    $activityTable = in_array($cardFilter, ['suggestions', 'reviewed_suggestions'], true) ? 'suggestions' : 'complaints';
-    $activityAlias = $activityTable === 'suggestions' ? 'af_s' : 'af_c';
+    // Phase 6: with the complaint cards gone, every surviving card filter is
+    // a suggestion filter, so this is always the suggestions table now.
+    $activityTable = 'suggestions';
+    $activityAlias = 'af_s';
     $cardActivitySql = " AND EXISTS (SELECT 1 FROM {$activityTable} {$activityAlias} WHERE {$activityAlias}.student_id = sp.id";
     if ($schoolYear !== '') {
         $cardActivitySql .= " AND {$activityAlias}.school_year = :sy_card_activity";
@@ -419,8 +435,6 @@ if ($cardFilter !== '') {
     $cardActivitySql .= dean_reports_range_clause($activityAlias, $reportRangeStart, $reportRangeEnd, $directoryParams, 'range_card_activity');
     if ($cardFilter === 'reviewed_suggestions') {
         $cardActivitySql .= " AND {$activityAlias}.status = 'reviewed'";
-    } elseif ($cardFilter === 'resolved_complaints') {
-        $cardActivitySql .= " AND {$activityAlias}.status = 'resolved'";
     }
     $cardActivitySql .= ')';
 }
@@ -489,8 +503,11 @@ if ((string)($_GET['ajax'] ?? '') === '1') {
         echo "<td>{$name}</td>";
         echo "<td>{$program}</td>";
         echo "<td>{$year}</td>";
-        echo '<td><a class="complaint-count-badge" href="dean_reported_complaints.php?student_id=' . (int)$student['sp_id'] . '" title="View reported complaints">' . $reported . '</a></td>';
-        echo '<td><a class="complaint-count-badge" href="dean_reported_complaints.php?student_id=' . (int)$student['sp_id'] . '&view=complaints" title="View student complaints">' . $complaints . '</a></td>';
+        // Phase 6: these two counts stay as directory statistics but no longer
+        // link anywhere. dean_reported_complaints.php was retired with the rest
+        // of the Dean's complaint surface, so a link would only bounce back.
+        echo '<td><span class="complaint-count-badge" title="Times reported by others">' . $reported . '</span></td>';
+        echo '<td><span class="complaint-count-badge" title="Complaints filed by this student">' . $complaints . '</span></td>';
         echo '<td><span class="complaint-count-badge" title="Student suggestions">' . $suggestions . '</span></td>';
         echo "<td><span class=\"{$statusClass}\">{$status}</span></td>";
         echo "</tr>";
@@ -523,7 +540,7 @@ if ($isReportTab) {
         dean_report_export_csv($reportTab, $collegeName, $reportData['rows']);
     }
 
-    $reportNoun = $reportTab === 'complaints' ? 'complaint' : 'suggestion';
+    $reportNoun = 'suggestion';
     $reportTopLabel = $reportData['categories'][0]['label'] ?? 'No category yet';
     $reportSecondLabel = $reportData['categories'][1]['label'] ?? 'No second category';
     $reportSummary = $reportData['total'] === 0
@@ -572,7 +589,7 @@ $reportTabUrl = static function (string $tab) use ($schoolYear, $semester, $prog
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>VOICE - <?php echo $reportTab === 'complaints' ? 'Complaint Reports' : ($reportTab === 'suggestions' ? 'Suggestion Reports' : 'Reports Management'); ?></title>
+<title>VOICE - <?php echo $reportTab === 'suggestions' ? 'Suggestion Reports' : 'Reports Management'; ?></title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -597,17 +614,17 @@ body { background: #f9fafb; }
 /* ===== REPORT TABS ===== */
 .rpt-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5e7eb; margin: 10px 0 16px; flex-wrap: wrap; }
 .rpt-tab { padding: 10px 15px; color: #6b7280; text-decoration: none; font-size: 13px; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
-.rpt-tab:hover { color: #6d28d9; }
-.rpt-tab.active { color: #6d28d9; border-bottom-color: #6d28d9; }
+.rpt-tab:hover { color: #4338CA; }
+.rpt-tab.active { color: #4338CA; border-bottom-color: #4338CA; }
 
 /* ===== REPORT: AI SEARCH ===== */
 .rpt-ask { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); padding: 14px; margin-bottom: 14px; }
 .rpt-ask-label { display: block; color: #374151; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
 .rpt-ask-row { display: flex; gap: 10px; }
 .rpt-ask-row input { flex: 1; min-width: 0; height: 38px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0 12px; font-size: 13px; color: #1f2937; font-family: 'Poppins', sans-serif; outline: none; }
-.rpt-ask-row input:focus { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.1); }
-.rpt-ask-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 8px; background: #6d28d9; color: #fff; padding: 0 16px; height: 38px; font-weight: 600; font-size: 12.5px; font-family: 'Poppins', sans-serif; cursor: pointer; white-space: nowrap; }
-.rpt-ask-btn:hover { background: #5d1fa0; }
+.rpt-ask-row input:focus { border-color: #4338CA; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
+.rpt-ask-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 8px; background: #4338CA; color: #fff; padding: 0 16px; height: 38px; font-weight: 600; font-size: 12.5px; font-family: 'Poppins', sans-serif; cursor: pointer; white-space: nowrap; }
+.rpt-ask-btn:hover { background: #3730A3; }
 .rpt-ask-hint { margin-top: 8px; color: #6b7280; font-size: 12px; }
 
 /* ===== REPORT: CHARTS & SUMMARY ===== */
@@ -615,15 +632,15 @@ body { background: #f9fafb; }
 @media (max-width: 1050px) { .rpt-grid { grid-template-columns: 1fr; } }
 .rpt-card-title { font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 12px; }
 .rpt-chart-wrap { height: 215px; position: relative; }
-.rpt-ai { border-top: 3px solid #7c3aed; }
-.rpt-ai-badge { display: inline-flex; align-items: center; gap: 5px; color: #6d28d9; background: #f3e8ff; border-radius: 99px; padding: 5px 9px; font-size: 11px; font-weight: 700; margin-bottom: 10px; letter-spacing: .03em; }
+.rpt-ai { border-top: 3px solid #4F46E5; }
+.rpt-ai-badge { display: inline-flex; align-items: center; gap: 5px; color: #4338CA; background: #f3e8ff; border-radius: 99px; padding: 5px 9px; font-size: 11px; font-weight: 700; margin-bottom: 10px; letter-spacing: .03em; }
 .rpt-ai p { color: #52627a; font-size: 12.5px; line-height: 1.7; }
 .rpt-ai-note { margin-top: 12px; padding-top: 11px; border-top: 1px solid #f1ecfb; color: #6b7280; font-size: 12px; }
 
 /* ===== REPORT: OFFICE BARS ===== */
 .rpt-office { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr 34px; align-items: center; gap: 10px; margin: 12px 0; font-size: 12px; color: #52627a; }
-.rpt-bar { height: 8px; background: #ede9fe; border-radius: 5px; overflow: hidden; }
-.rpt-bar span { display: block; height: 100%; background: #7c3aed; border-radius: 5px; }
+.rpt-bar { height: 8px; background: #E0E7FF; border-radius: 5px; overflow: hidden; }
+.rpt-bar span { display: block; height: 100%; background: #4F46E5; border-radius: 5px; }
 .rpt-office strong { font-size: 12px; color: #374151; text-align: right; }
 
 /* ===== REPORT: TABLE ===== */
@@ -652,7 +669,7 @@ body { background: #f9fafb; }
 .rpt-status.under_review, .rpt-status.needs_info { background: #fef3c7; color: #92400e; }
 .rpt-status.new, .rpt-status.planned, .rpt-status.in_progress { background: #dbeafe; color: #1e40af; }
 .rpt-status.dismissed, .rpt-status.not_feasible { background: #fee2e2; color: #b91c1c; }
-.rpt-view { color: #6d28d9; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.rpt-view { color: #4338CA; text-decoration: none; font-weight: 600; white-space: nowrap; }
 .rpt-view:hover { text-decoration: underline; }
 
 /* ===== REPORT: KEYBOARD FOCUS =====
@@ -664,7 +681,7 @@ body { background: #f9fafb; }
 .rpt-view:focus-visible,
 .rpt-ask-btn:focus-visible,
 .rpt-ask-row input:focus-visible {
-    outline: 2px solid #6d28d9;
+    outline: 2px solid #4338CA;
     outline-offset: 2px;
     border-radius: 4px;
 }
@@ -714,7 +731,7 @@ body { background: #f9fafb; }
     width: 100%;
     cursor: pointer;
 }
-.filter-select:focus { outline: none; border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.1); }
+.filter-select:focus { outline: none; border-color: #4338CA; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
 input.filter-select { cursor: text; }
 
 .filter-actions { display: flex; gap: 8px; align-items: flex-end; flex: 0 0 auto; }
@@ -733,13 +750,14 @@ input.filter-select { cursor: text; }
     font-family: 'Poppins', sans-serif;
     white-space: nowrap;
 }
-.btn-print { background: #6d28d9; color: #fff; min-width: 125px; justify-content: center; }
-.btn-print:hover { background: #5d1fa0; }
+.btn-print { background: #4338CA; color: #fff; min-width: 125px; justify-content: center; }
 .btn-ghost { background: #fff; color: #6b7280; border: 1px solid #e5e7eb; }
 .btn-ghost:hover { background: #f3f4f6; color: #374151; }
 
 /* ===== KPI METRICS ===== */
-.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+/* Phase 6: three cards instead of four, so the track count follows the card
+   count rather than leaving an empty fourth column. */
+.metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
 @media (max-width: 1200px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .metrics-grid { grid-template-columns: 1fr; } }
 
@@ -758,39 +776,39 @@ input.filter-select { cursor: text; }
     cursor: pointer;
 }
 .metric-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-.metric-card.active { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,0.12), 0 5px 15px rgba(0,0,0,0.05); }
+.metric-card.active { border-color: #4338CA; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.12), 0 5px 15px rgba(0,0,0,0.05); }
 .metric-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 20px; flex-shrink: 0; }
 .icon-blue { background: #eff6ff; color: #3b82f6; }
-.icon-purple { background: #f3e8ff; color: #7c3aed; }
-.icon-green { background: #dcfce7; color: #16a34a; }
-.icon-amber { background: #fef3c7; color: #d97706; }
+.icon-purple { background: #f3e8ff; color: #4F46E5; }
+.icon-green { background: #dcfce7; color: #15803D; }
+.icon-amber { background: #fef3c7; color: #92400E; }
 .metric-info h4 { color: #6b7280; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 3px; }
 .metric-info .value { font-size: 21px; font-weight: 700; color: #1f2937; line-height: 1; }
-.metric-info .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+.metric-info .sub { font-size: 12px; color: #6B7280; margin-top: 4px; }
 
 /* ===== SHARED CARD ===== */
 .data-card { background: #fff; padding: 16px 18px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 16px; }
 .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; flex-wrap: wrap; gap: 8px; }
 .card-header h3 { font-size: 16px; font-weight: 600; color: #1f2937; }
-.card-header p { font-size: 12.5px; color: #9ca3af; margin-top: 2px; }
+.card-header p { font-size: 12.5px; color: #6B7280; margin-top: 2px; }
 
 /* ===== DIRECTORY TOOLBAR ===== */
 .directory-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 11px; flex-wrap: wrap; }
 .search-box { display: flex; align-items: center; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 7px 10px; flex: 1; min-width: 220px; }
-.search-box i { color: #9ca3af; margin-right: 8px; }
+.search-box i { color: #6B7280; margin-right: 8px; }
 .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 13.5px; font-family: 'Poppins', sans-serif; }
 
 /* ===== TABLE ===== */
 table { width: 100%; border-collapse: collapse; min-width: 760px; }
 .data-card > div[style*="overflow"] { overflow-x: auto; }
-th { text-align: left; font-size: 11px; color: #9ca3af; padding: 9px 10px; border-bottom: 2px solid #f0f1f3; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+th { text-align: left; font-size: 11px; color: #6B7280; padding: 9px 10px; border-bottom: 2px solid #f0f1f3; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
 td { padding: 10px; font-size: 13px; color: #374151; border-bottom: 1px solid #f9f9f9; vertical-align: middle; }
 tbody tr:hover td { background: #fafafa; }
 .report-student-row { cursor: pointer; }
 .report-student-row:focus td { background: #f5f3ff; outline: none; }
 .complaint-count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 5px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-weight: 600; text-decoration: none; font-size: 13px; }
 .complaint-count-badge:hover { background: #e0e7ff; }
-.status-active { background: #dcfce7; color: #16a34a; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.status-active { background: #dcfce7; color: #15803D; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 .status-inactive { background: #fee2e2; color: #dc2626; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 
 @media (max-width: 900px) {
@@ -853,7 +871,7 @@ tbody tr:hover td { background: #fafafa; }
 <div class="main">
 
     <div class="page-header">
-        <h2><?php echo $reportTab === 'complaints' ? 'Complaint Reports' : ($reportTab === 'suggestions' ? 'Suggestion Reports' : 'Reports Management'); ?></h2>
+        <h2><?php echo $reportTab === 'suggestions' ? 'Suggestion Reports' : 'Reports Management'; ?></h2>
     </div>
     <p class="page-subtitle"><?php echo e($collegeName); ?> (<?php echo e($collegeCode); ?>) <?php echo $isReportTab ? 'Report' : 'Performance Overview'; ?></p>
     <p class="print-only" style="font-size:12px;color:#6b7280;margin-bottom:16px;">
@@ -862,7 +880,6 @@ tbody tr:hover td { background: #fafafa; }
 
     <nav class="rpt-tabs no-print" aria-label="Report types">
         <a class="rpt-tab <?php echo $reportTab === 'overview' ? 'active' : ''; ?>" href="<?php echo e($reportTabUrl('overview')); ?>">Overview</a>
-        <a class="rpt-tab <?php echo $reportTab === 'complaints' ? 'active' : ''; ?>" href="<?php echo e($reportTabUrl('complaints')); ?>">Complaint Reports</a>
         <a class="rpt-tab <?php echo $reportTab === 'suggestions' ? 'active' : ''; ?>" href="<?php echo e($reportTabUrl('suggestions')); ?>">Suggestion Reports</a>
     </nav>
 
@@ -930,13 +947,6 @@ tbody tr:hover td { background: #fafafa; }
 
     <!-- KPI METRICS -->
     <div class="metrics-grid">
-        <a class="metric-card <?php echo $cardFilter === 'complaints' ? 'active' : ''; ?>" href="<?php echo e($cardFilterUrl($cardFilter === 'complaints' ? '' : 'complaints')); ?>" aria-pressed="<?php echo $cardFilter === 'complaints' ? 'true' : 'false'; ?>">
-            <div class="metric-icon icon-amber"><i class='bx bx-message-square-detail'></i></div>
-            <div class="metric-info">
-                <h4>Complaints</h4>
-                <div class="value"><?php echo number_format($totalComplaints); ?></div>
-            </div>
-        </a>
         <a class="metric-card <?php echo $cardFilter === 'suggestions' ? 'active' : ''; ?>" href="<?php echo e($cardFilterUrl($cardFilter === 'suggestions' ? '' : 'suggestions')); ?>" aria-pressed="<?php echo $cardFilter === 'suggestions' ? 'true' : 'false'; ?>">
             <div class="metric-icon icon-purple"><i class='bx bx-bulb'></i></div>
             <div class="metric-info">
@@ -951,12 +961,12 @@ tbody tr:hover td { background: #fafafa; }
                 <div class="value"><?php echo number_format($reviewedSuggestions); ?></div>
             </div>
         </a>
-        <a class="metric-card <?php echo $cardFilter === 'resolved_complaints' ? 'active' : ''; ?>" href="<?php echo e($cardFilterUrl($cardFilter === 'resolved_complaints' ? '' : 'resolved_complaints')); ?>" aria-pressed="<?php echo $cardFilter === 'resolved_complaints' ? 'true' : 'false'; ?>">
+        <a class="metric-card <?php echo $cardFilter === 'reviewed_suggestions' ? 'active' : ''; ?>" href="<?php echo e($cardFilterUrl($cardFilter === 'reviewed_suggestions' ? '' : 'reviewed_suggestions')); ?>" aria-pressed="<?php echo $cardFilter === 'reviewed_suggestions' ? 'true' : 'false'; ?>">
             <div class="metric-icon icon-green"><i class='bx bx-check-circle'></i></div>
             <div class="metric-info">
-                <h4>Resolved Complaints</h4>
-                <div class="value"><?php echo number_format($resolvedComplaints); ?></div>
-                <div class="sub"><?php echo $totalComplaints > 0 ? $resolvedRate . '% resolution rate' : 'No complaints yet'; ?></div>
+                <h4>Review Rate</h4>
+                <div class="value"><?php echo $totalSuggestions > 0 ? $reviewedRate . '%' : '—'; ?></div>
+                <div class="sub"><?php echo $totalSuggestions > 0 ? number_format($reviewedSuggestions) . ' of ' . number_format($totalSuggestions) . ' reviewed' : 'No suggestions yet'; ?></div>
             </div>
         </a>
     </div>
@@ -1020,8 +1030,10 @@ tbody tr:hover td { background: #fafafa; }
                             <td><?php echo e(trim(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? ''))); ?></td>
                             <td><?php echo e($student['program'] ?? 'N/A'); ?></td>
                             <td><?php echo e($student['year_level'] ?? 'N/A'); ?></td>
-                            <td><a class="complaint-count-badge" href="dean_reported_complaints.php?student_id=<?php echo (int)$student['sp_id']; ?>" title="View reported complaints"><?php echo (int)($student['times_reported'] ?? 0); ?></a></td>
-                            <td><a class="complaint-count-badge" href="dean_reported_complaints.php?student_id=<?php echo (int)$student['sp_id']; ?>&view=complaints" title="View student complaints"><?php echo (int)($student['complaints_filed'] ?? 0); ?></a></td>
+                            <?php /* Phase 6: directory statistics only — the links into
+                                     dean_reported_complaints.php were removed with it. */ ?>
+                            <td><span class="complaint-count-badge" title="Times reported by others"><?php echo (int)($student['times_reported'] ?? 0); ?></span></td>
+                            <td><span class="complaint-count-badge" title="Complaints filed by this student"><?php echo (int)($student['complaints_filed'] ?? 0); ?></span></td>
                             <td><span class="complaint-count-badge" title="Student suggestions"><?php echo (int)($student['suggestions_filed'] ?? 0); ?></span></td>
                             <td><span class="status-<?php echo strtolower($student['status'] ?? 'active'); ?>"><?php echo ucfirst($student['status'] ?? 'active'); ?></span></td>
                         </tr>

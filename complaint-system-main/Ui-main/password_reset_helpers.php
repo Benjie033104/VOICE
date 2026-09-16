@@ -196,7 +196,7 @@ function reset_send_otp_email(string $recipientEmail, string $recipientName, str
         $mailer->Body = '
             <div style="font-family:Arial,Helvetica,sans-serif;background:#f7f7f8;padding:24px;color:#111827;">
                 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;box-shadow:0 14px 30px rgba(15,23,42,0.12);">
-                    <div style="background:linear-gradient(135deg,#6d28d9,#3b5ba9);color:#fff;padding:22px 24px;">
+                    <div style="background:linear-gradient(135deg,#4338CA,#3b5ba9);color:#fff;padding:22px 24px;">
                         <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.85;">VOICE</div>
                         <h2 style="margin:8px 0 0;font-size:24px;line-height:1.2;">Password Reset Code</h2>
                     </div>

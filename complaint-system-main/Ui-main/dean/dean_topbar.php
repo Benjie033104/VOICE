@@ -138,11 +138,12 @@ function topbar_render_notification_item(PDO $pdo, array $notification): void
 
 function topbar_link_for_type(string $type, int $ticketId = 0): string
 {
-    if (($type === 'new_complaint' || $type === 'complaint_update') && $ticketId > 0) {
-        return 'dean_ticket_detail.php?id=' . $ticketId;
-    }
+    // Phase 6: complaint notifications no longer have a dean-side destination.
+    // Historical rows of these two types can still be sitting in the dean's
+    // notification list, so they are pointed at the dashboard rather than at
+    // a retired page that would only redirect there anyway.
     if ($type === 'new_complaint' || $type === 'complaint_update') {
-        return 'dean_complaints.php';
+        return 'dean_dashboard.php?notice=complaints_moved';
     }
     if (($type === 'new_suggestion' || $type === 'suggestion_update') && $ticketId > 0) {
         return 'dean_suggestion_detail.php?id=' . $ticketId;
@@ -228,6 +229,23 @@ if (isset($_SESSION['user_id'])) {
 ?>
 <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter carries body, form and table text: it was cut for UI at small
+     sizes and supports tabular numerals, so report columns hold alignment.
+     Poppins stays on headings and nav as the brand voice. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght;500;600;700&display=swap" rel="stylesheet">
+<!-- BISU design system. Order matters: tokens define the variables the
+     three layers below consume. See assets/css/bisu-tokens.css. -->
+<link rel="stylesheet" href="../assets/css/bisu-tokens.css">
+<link rel="stylesheet" href="../assets/css/bisu-theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layout.css">
+<!-- Transitional: maps existing class names onto the component vocabulary.
+     Delete a block here as each page migrates to .ui-* directly. -->
+<link rel="stylesheet" href="../assets/css/legacy-aliases.css">
+<!-- Progressive enhancement only: adds responsive-table labels, header
+     scopes and live-region roles. The UI works unchanged without it. -->
+<script src="../assets/js/ui-enhance.js" defer></script>
 <style>
 /* ===== TOPBAR ===== */
 .topbar {
@@ -241,8 +259,8 @@ if (isset($_SESSION['user_id'])) {
     align-items: center;
     gap: 20px;
     padding: 12px 25px;
-    background: #6d28d9;
-    box-shadow: 0 2px 10px rgba(109,40,217,0.3);
+    background: #4338CA;
+    box-shadow: 0 2px 10px rgba(67, 56, 202,0.3);
 }
 
 .menu-toggle {
@@ -321,7 +339,7 @@ if (isset($_SESSION['user_id'])) {
 .profile-dropdown button {
     width: 100%;
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     border: none;
     color: #fff;
     font-weight: 500;
@@ -331,7 +349,7 @@ if (isset($_SESSION['user_id'])) {
 }
 
 .profile-dropdown button:hover {
-    background: #5d1fa0;
+    background: #3730A3;
 }
 
 /* ===== NOTIFICATION CARD (Facebook Style) ===== */
@@ -360,7 +378,7 @@ if (isset($_SESSION['user_id'])) {
     font-weight: 600;
     padding: 2px 5px;
     border-radius: 50px;
-    border: 2px solid #6d28d9;
+    border: 2px solid #4338CA;
 }
 
 .notification-dropdown {
@@ -431,8 +449,8 @@ if (isset($_SESSION['user_id'])) {
 }
 
 .notif-tab.active {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #E0E7FF;
+    color: #4338CA;
 }
 
 .notif-tab:hover:not(.active) {
@@ -454,7 +472,7 @@ if (isset($_SESSION['user_id'])) {
 
 .notif-section-label a {
     font-size: 13px;
-    color: #6d28d9;
+    color: #4338CA;
     text-decoration: none;
     font-weight: 500;
 }
@@ -505,12 +523,12 @@ if (isset($_SESSION['user_id'])) {
     transform: translateY(-50%);
     width: 10px;
     height: 10px;
-    background-color: #6d28d9;
+    background-color: #4338CA;
     border-radius: 50%;
 }
 
 .notification-item.unread .notif-time {
-    color: #6d28d9;
+    color: #4338CA;
     font-weight: 600;
 }
 
@@ -543,7 +561,7 @@ if (isset($_SESSION['user_id'])) {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     display: flex;
     align-items: center;
@@ -611,6 +629,11 @@ if (isset($_SESSION['user_id'])) {
     }
 }
 </style>
+
+<!-- First focusable element on the page. Every screen carries a
+     persistent sidebar of ~8 links plus this topbar; without this a
+     keyboard user tabs through all of it on every navigation. -->
+<a class="ui-skip-link" href="#main-content">Skip to main content</a>
 
 <div class="topbar">
 

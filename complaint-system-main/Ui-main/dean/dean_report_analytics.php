@@ -175,6 +175,13 @@ function dean_report_groq_summary(string $tab, string $collegeName, int $total, 
  */
 function dean_report_build(PDO $pdo, string $tab, int $collegeId, array $filters, bool $unlimited = false): array
 {
+    // Phase 6: the Dean does not handle complaints. dean_reports.php already
+    // refuses ?tab=complaints, and this is the second lock: whatever is asked
+    // for here, only a suggestion report is ever built. It means no caller —
+    // present or future, and no tampered request that slips past the page's
+    // allow-list — can make this function read the complaints table.
+    $tab = 'suggestions';
+
     $isComplaints = $tab === 'complaints';
     $alias = $isComplaints ? 'c' : 's';
 

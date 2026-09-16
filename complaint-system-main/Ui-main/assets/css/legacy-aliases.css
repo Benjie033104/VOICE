@@ -1,0 +1,509 @@
+/* ============================================================
+   LEGACY ALIASES — transitional
+   ============================================================
+   Requires bisu-tokens.css and components.css.
+
+   Maps the class names already in the markup onto the component
+   vocabulary, so the interface becomes consistent WITHOUT
+   editing a single PHP file. This is the bridge, not the
+   destination: as pages adopt `.ui-*` directly, the matching
+   block here should be deleted. Removing the one <link> to this
+   file reverts the entire phase.
+
+   WHAT IS ALIASED
+   Colour, border, radius, weight, focus and disabled state.
+
+   WHAT IS DELIBERATELY NOT ALIASED
+   display, width, height, padding, margin and font-size. Those
+   are geometry: overriding them here would reflow layouts that
+   this phase is supposed to leave alone. Geometry moves to the
+   token scale later, page by page, where it can be looked at.
+
+   Loaded from the role topbars, which render after each page's
+   own <style> block, so equal-specificity rules win on source
+   order. Page rules that are MORE specific (an id-scoped
+   button, say) still win by design — those are one-offs and get
+   handled individually rather than fought with !important.
+   ============================================================ */
+
+/* ============================================================
+   BUTTONS — shared behaviour
+   ============================================================
+   The audit found 18+ button classes and, worse, the SAME class
+   carrying different colours in different files: `.btn` was
+   defined four ways (#4338CA, #4F46E5, #111827, and unstyled)
+   and `.btn-edit` three ways (green, grey, yellow). The blocks
+   below collapse each family to one answer.
+   ============================================================ */
+
+.btn,
+.btn-add, .btn-blue, .btn-manage, .btn-primary, .btn-print,
+.btn-submit, .btn-save, .btn-view, .btn-view-against, .btn-green,
+.btn-filter-apply, .btn-reply, .btn-search,
+.btn-approve, .btn-resolve, .btn-proceed, .btn-prog,
+.btn-delete, .btn-reject,
+.btn-status, .btn-toggle,
+.btn-cancel, .btn-secondary, .btn-ghost, .btn-clear,
+.btn-filter-clear, .btn-edit, .btn-danger {
+    border-radius: var(--bisu-radius-md);
+    font-family: var(--bisu-font-ui);
+    font-weight: var(--bisu-weight-semibold);
+    transition: background var(--bisu-duration-fast) var(--bisu-ease),
+                border-color var(--bisu-duration-fast) var(--bisu-ease),
+                color var(--bisu-duration-fast) var(--bisu-ease);
+}
+
+/* 57 `outline: none` declarations exist across this project.
+   One visible keyboard indicator, applied to every one of them. */
+.btn:focus-visible,
+.btn-add:focus-visible, .btn-blue:focus-visible, .btn-manage:focus-visible,
+.btn-primary:focus-visible, .btn-print:focus-visible, .btn-submit:focus-visible,
+.btn-save:focus-visible, .btn-view:focus-visible, .btn-green:focus-visible,
+.btn-filter-apply:focus-visible, .btn-reply:focus-visible,
+.btn-approve:focus-visible, .btn-resolve:focus-visible, .btn-proceed:focus-visible,
+.btn-delete:focus-visible, .btn-reject:focus-visible,
+.btn-status:focus-visible, .btn-toggle:focus-visible,
+.btn-cancel:focus-visible, .btn-secondary:focus-visible, .btn-ghost:focus-visible,
+.btn-clear:focus-visible, .btn-filter-clear:focus-visible,
+.btn-edit:focus-visible, .btn-danger:focus-visible {
+    outline: var(--bisu-focus-ring-width) solid var(--bisu-focus-ring);
+    outline-offset: var(--bisu-focus-ring-offset);
+}
+
+/* Disabled stays readable. An opacity so low the label cannot be
+   read is its own accessibility problem. */
+.btn:disabled, .btn-submit:disabled, .btn-save:disabled,
+.btn-primary:disabled, .btn-approve:disabled, .btn-delete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* --- PRIMARY: the main action -------------------------------
+   `.btn-green` and `.btn-reply` are here rather than with the
+   success group on purpose. Both are primary actions — "Submit
+   Suggestion" and "Send reply" — not confirmations of a positive
+   outcome. `.btn-reply` was also #2563eb, a blue belonging to no
+   palette in this system. */
+.btn,
+.btn-add, .btn-blue, .btn-manage, .btn-primary, .btn-print,
+.btn-submit, .btn-save, .btn-view, .btn-view-against, .btn-green,
+.btn-filter-apply, .btn-reply {
+    background: var(--bisu-primary-600);
+    color: var(--bisu-text-inverse);
+    border: 1px solid transparent;
+}
+
+.btn:hover,
+.btn-add:hover, .btn-blue:hover, .btn-manage:hover, .btn-primary:hover,
+.btn-print:hover, .btn-submit:hover, .btn-save:hover, .btn-view:hover,
+.btn-view-against:hover, .btn-green:hover, .btn-filter-apply:hover,
+.btn-reply:hover {
+    background: var(--bisu-primary-700);
+}
+
+/* --- SUCCESS: confirming a positive outcome -----------------
+   Approve, resolve, proceed. These stay green because that is
+   what the colour means in this system — only the shade changed,
+   from #10b981 (white text 2.54:1, failing) to one that passes. */
+.btn-approve, .btn-resolve, .btn-proceed, .btn-prog {
+    background: var(--bisu-success-600);
+    color: var(--bisu-text-inverse);
+    border: 1px solid transparent;
+}
+
+.btn-approve:hover, .btn-resolve:hover, .btn-proceed:hover, .btn-prog:hover {
+    background: var(--bisu-success-text);
+}
+
+/* --- DANGER: destructive ------------------------------------
+   Was #ef4444, which gives white text 3.76:1 and fails. The
+   token value reaches 6.47:1 at the same visual weight. */
+.btn-delete, .btn-reject {
+    background: var(--bisu-danger-600);
+    color: var(--bisu-text-inverse);
+    border: 1px solid transparent;
+}
+
+.btn-delete:hover, .btn-reject:hover { background: var(--bisu-danger-text); }
+
+/* Soft danger — already accessible at 6.80:1, kept as the
+   lower-emphasis destructive treatment. */
+.btn-danger {
+    background: var(--bisu-danger-50);
+    color: var(--bisu-danger-text);
+    border: 1px solid var(--bisu-danger-600);
+}
+
+.btn-danger:hover { background: #FECACA; }
+
+/* --- ATTENTION: yellow --------------------------------------
+   THE WORST CONTRAST DEFECT IN THE PROJECT. These were #F59E0B
+   inheriting `color: #fff` from the base `.btn` rule — 2.15:1,
+   effectively unreadable. Yellow cannot carry white text at any
+   usable brightness, so the fill keeps its accent value and the
+   label flips to dark: 8.26:1. */
+.btn-status, .btn-toggle {
+    background: var(--bisu-accent-500);
+    color: var(--bisu-text);
+    border: 1px solid transparent;
+}
+
+/* Hover darkens to the warning token rather than a mid amber:
+   white on #D97706 is only 3.19:1, so that pairing fails too. */
+.btn-status:hover, .btn-toggle:hover { background: var(--bisu-warning-600); color: var(--bisu-text-inverse); }
+
+/* --- SECONDARY / NEUTRAL ------------------------------------
+   Cancel, clear, edit. `.btn-edit` arrives here from three
+   different colours (green, grey, yellow) — editing is a neutral
+   action, so none of those meanings applied to it. */
+.btn-cancel, .btn-secondary, .btn-ghost, .btn-clear,
+.btn-filter-clear, .btn-edit {
+    background: var(--bisu-surface);
+    color: var(--bisu-text-secondary);
+    border: 1px solid var(--bisu-border-strong);
+}
+
+.btn-cancel:hover, .btn-secondary:hover, .btn-ghost:hover,
+.btn-clear:hover, .btn-filter-clear:hover, .btn-edit:hover {
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text);
+}
+
+/* ============================================================
+   BADGES
+   ============================================================
+   Six `.badge` definitions were found, with radii of 999px and
+   20px and sizes of 11, 11.5 and 12px. Radius and weight unify
+   here; font-size is left alone as geometry.
+   ============================================================ */
+
+.badge, .status-badge, .status-pill {
+    border-radius: var(--bisu-radius-full);
+    font-family: var(--bisu-font-data);
+    font-weight: var(--bisu-weight-semibold);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* Status vocabulary, identical on every page. Each of these
+   always ships beside its own text label, so colour is a
+   reinforcement and never the message (WCAG 1.4.1). */
+.status-resolved, .status-implemented, .status-approved,
+.status-completed, .status-active, .badge-success {
+    background: var(--bisu-success-50);
+    color: var(--bisu-success-text);
+}
+
+.status-pending, .status-under_review, .status-review,
+.status-needs-info, .status-needs_info, .badge-warning {
+    background: var(--bisu-warning-50);
+    color: var(--bisu-warning-text);
+}
+
+.status-rejected, .status-declined, .status-dismissed,
+.status-not_feasible, .status-inactive, .status-flagged, .badge-danger {
+    background: var(--bisu-danger-50);
+    color: var(--bisu-danger-text);
+}
+
+.status-new, .status-planned, .status-in_progress,
+.status-accepted, .badge-info {
+    background: var(--bisu-info-50);
+    color: var(--bisu-info-text);
+}
+
+/* ============================================================
+   ALERTS
+   ============================================================
+   `.alert`, `.flash-msg` and `.notice` were three families with
+   radii of 7, 8 and 10px. They become one.
+
+   Colour alone does not announce anything to a screen reader —
+   these elements still need role="alert" or aria-live in the
+   markup, which is a later phase.
+   ============================================================ */
+
+.alert, .flash-msg, .notice {
+    border-radius: var(--bisu-radius-md);
+    border: 1px solid var(--bisu-border);
+    border-left: 3px solid var(--bisu-text-muted);
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text);
+    font-family: var(--bisu-font-data);
+    line-height: var(--bisu-leading-normal);
+}
+
+.alert-success, .flash-success, .notice-success, .notice.success, .alert.success {
+    background: var(--bisu-success-50);
+    border-color: var(--bisu-success-600);
+    border-left-color: var(--bisu-success-600);
+    color: var(--bisu-success-text);
+}
+
+.alert-warning, .flash-warning, .notice-warning, .notice.warning, .alert.warning {
+    background: var(--bisu-warning-50);
+    border-color: var(--bisu-warning-600);
+    border-left-color: var(--bisu-warning-600);
+    color: var(--bisu-warning-text);
+}
+
+.alert-error, .alert-danger, .flash-error, .notice-error,
+.notice.error, .alert.error {
+    background: var(--bisu-danger-50);
+    border-color: var(--bisu-danger-600);
+    border-left-color: var(--bisu-danger-600);
+    color: var(--bisu-danger-text);
+}
+
+.alert-info, .flash-info, .notice-info, .notice.info, .alert.info {
+    background: var(--bisu-info-50);
+    border-color: var(--bisu-info-600);
+    border-left-color: var(--bisu-info-600);
+    color: var(--bisu-info-text);
+}
+
+/* ============================================================
+   MODALS
+   ============================================================
+   `.modal-content` and `.modal-card` are the same component
+   under two names, with radii of 10 and 12px and three padding
+   values. Surface, border, radius and elevation unify; width and
+   padding stay as each page set them.
+   ============================================================ */
+
+.modal-content, .modal-card, .modal-box {
+    background: var(--bisu-surface);
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-xl);
+    box-shadow: var(--bisu-elev-high);
+}
+
+.modal-header, .modal-head { border-bottom: 1px solid var(--bisu-border); }
+.modal-footer { border-top: 1px solid var(--bisu-border); background: var(--bisu-surface-sunken); }
+.modal-title { font-family: var(--bisu-font-ui); font-weight: var(--bisu-weight-semibold); color: var(--bisu-text); }
+.modal-overlay, .status-backdrop { background: rgba(17, 24, 39, 0.45); }
+
+/* ============================================================
+   TABULAR NUMERALS
+   ============================================================
+   Counts, ticket numbers and dates get fixed-width digits so
+   table columns hold alignment and dashboard figures stop
+   shifting as values change.
+   ============================================================ */
+
+.ui-table__num,
+.metric-info .value,
+.ui-stat__value,
+.complaint-count-badge {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    .btn, .btn-add, .btn-blue, .btn-manage, .btn-primary, .btn-print,
+    .btn-submit, .btn-save, .btn-view, .btn-green, .btn-approve,
+    .btn-resolve, .btn-delete, .btn-reject, .btn-status, .btn-toggle,
+    .btn-cancel, .btn-secondary, .btn-ghost, .btn-edit {
+        transition: none;
+    }
+}
+
+/* ============================================================
+   CHECKBOX AND RADIO — Phase 3
+   ============================================================
+   The audit found zero custom styling, so these rendered as
+   browser defaults beside fully themed inputs.
+
+   accent-color tints the NATIVE control. That matters: a
+   hand-built replacement (hiding the input behind a styled
+   pseudo-element) is the usual approach and routinely breaks
+   keyboard operation, screen-reader semantics and Windows High
+   Contrast. This keeps the real control and all its behaviour.
+   ============================================================ */
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--bisu-primary-600);
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+    outline: var(--bisu-focus-ring-width) solid var(--bisu-focus-ring);
+    outline-offset: var(--bisu-focus-ring-offset);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* A label sitting next to a checkbox should be clickable and
+   share its cursor, so the whole pair behaves as one target. */
+.checkbox-group label,
+.radio-group label { cursor: pointer; }
+
+/* ============================================================
+   RESPONSIVE TABLES — Phase 3
+   ============================================================
+   38 tables carry a fixed min-width inside an overflow-x
+   wrapper. On a 360px screen a 10-column complaints table is
+   roughly three screens of sideways scrolling.
+
+   Below 768px these become stacked cards, one per row, with
+   each cell labelled by its column header. The data-label
+   attributes are populated at runtime by assets/js/ui-enhance.js
+   rather than hand-written into 38 tables, so no markup changes
+   and the table degrades to its current behaviour if JS is off.
+   ============================================================ */
+@media (max-width: 768px) {
+    table[data-ui-stack],
+    table[data-ui-stack] tbody,
+    table[data-ui-stack] tr,
+    table[data-ui-stack] td { display: block; width: 100%; }
+
+    /* min-width was forcing the horizontal scroll; released here
+       only, so desktop keeps its column widths. */
+    table[data-ui-stack] { min-width: 0 !important; }
+
+    table[data-ui-stack] thead {
+        position: absolute;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
+    table[data-ui-stack] tr {
+        margin-bottom: var(--bisu-space-3);
+        border: 1px solid var(--bisu-border);
+        border-radius: var(--bisu-radius-lg);
+        background: var(--bisu-surface);
+        box-shadow: var(--bisu-elev-low);
+        overflow: hidden;
+    }
+
+    table[data-ui-stack] tbody tr:nth-child(even) { background: var(--bisu-surface); }
+
+    table[data-ui-stack] td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--bisu-space-4);
+        padding: var(--bisu-space-2) var(--bisu-space-3);
+        border: 0;
+        border-bottom: 1px solid var(--bisu-border);
+        text-align: right;
+        min-height: 0;
+    }
+
+    table[data-ui-stack] td:last-child { border-bottom: 0; }
+
+    /* The column header, repeated per cell. Empty data-label
+       (a checkbox or actions column) renders no stub. */
+    table[data-ui-stack] td[data-label]:not([data-label=""])::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: var(--bisu-text-xs);
+        font-weight: var(--bisu-weight-semibold);
+        color: var(--bisu-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        text-align: left;
+    }
+}
+
+/* ============================================================
+   DASHBOARDS — Phase 4
+   ============================================================
+   A dashboard is read by scanning, so the figure has to be the
+   loudest thing in its card and the label the quietest.
+
+   Before: admin figures were 20px/600 with #888 labels (3.54:1,
+   failing); dean figures were 24px/700 with 13px labels. Neither
+   used tabular numerals, so counts shifted the layout as they
+   changed.
+   ============================================================ */
+
+/* The figure. One size across every dashboard, fixed-width
+   digits so a changing count never nudges its neighbours. */
+.stat-info h3,
+.metric-info .value {
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-3xl);
+    font-weight: var(--bisu-weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--bisu-text);
+    line-height: 1;
+    margin-bottom: var(--bisu-space-2);
+}
+
+/* The label. Small, uppercase and muted — present for whoever
+   needs it, never competing with the number. #888 failed at
+   3.54:1; the token reaches 4.83:1. */
+.stat-info p,
+.metric-info h4 {
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-xs);
+    font-weight: var(--bisu-weight-semibold);
+    color: var(--bisu-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: var(--bisu-leading-normal);
+}
+
+/* Supporting line under the figure (resolution rate and similar). */
+.metric-info .sub {
+    font-family: var(--bisu-font-data);
+    font-size: var(--bisu-text-sm);
+    color: var(--bisu-text-muted);
+    margin-top: var(--bisu-space-1);
+}
+
+/* Cards sit on the shared elevation step rather than each
+   dashboard inventing its own shadow. */
+.stat-card,
+.metric-card {
+    background: var(--bisu-surface);
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-lg);
+    box-shadow: var(--bisu-elev-low);
+}
+
+.metric-card:hover { box-shadow: var(--bisu-elev-mid); }
+
+/* Icon tiles. The colour says which domain the figure belongs
+   to; the label underneath already says what it is, so this is
+   reinforcement rather than the only signal. */
+.stat-icon,
+.metric-icon {
+    border-radius: var(--bisu-radius-lg);
+    background: var(--bisu-primary-50);
+    color: var(--bisu-primary-600);
+}
+
+.stat-icon.bg-green,  .metric-icon.icon-green  { background: var(--bisu-success-50); color: var(--bisu-success-text); }
+.stat-icon.bg-amber,  .metric-icon.icon-amber  { background: var(--bisu-warning-50); color: var(--bisu-warning-text); }
+.stat-icon.bg-red,    .metric-icon.icon-red    { background: var(--bisu-danger-50);  color: var(--bisu-danger-text);  }
+.stat-icon.bg-blue,   .metric-icon.icon-blue,
+.stat-icon.bg-purple, .metric-icon.icon-purple { background: var(--bisu-primary-50); color: var(--bisu-primary-600); }
+
+/* The count chip on a dashboard card. It already carries an
+   aria-label describing what the number means. */
+.dashboard-badge,
+.complaint-badge {
+    font-family: var(--bisu-font-data);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--bisu-weight-semibold);
+    border-radius: var(--bisu-radius-full);
+}
+
+/* Dashboard section headings, aligned to the type scale. */
+.card-header h3,
+.card-header-flex h4 {
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-lg);
+    font-weight: var(--bisu-weight-semibold);
+    color: var(--bisu-text);
+}

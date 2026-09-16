@@ -1,0 +1,388 @@
+/* ============================================================
+   BISU THEME — app surfaces, fields and tables
+   ============================================================
+   Component-level rules for the authenticated application
+   pages. Every value comes from bisu-tokens.css, which MUST be
+   linked before this file.
+
+   Deliberately NOT loaded on the login screens: the rules below
+   use element and attribute selectors that out-rank auth.css's
+   class selectors, so including it there would restyle those
+   pages rather than theme them. Login keeps auth.css until it
+   is migrated onto the tokens in a later phase.
+
+   This stylesheet is linked from the role topbars, which render
+   after each page's own <style> block, so equal-specificity
+   rules here win on source order — no !important required, and
+   page rules stay overridable where they are more specific.
+   ============================================================ */
+
+/* ============================================================
+   KEYBOARD FOCUS
+   ============================================================
+   Page-level stylesheets across this project zero out default
+   outlines. :focus-visible restores an indicator for keyboard
+   users without showing a ring on mouse click. Scoped to real
+   interactive elements only.
+   ============================================================ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: var(--bisu-focus-ring-width) solid var(--bisu-focus-ring);
+    outline-offset: var(--bisu-focus-ring-offset);
+    border-radius: 4px;
+}
+
+/* ============================================================
+   YELLOW ACCENTS
+   ============================================================
+   Opt-in utilities. Yellow is introduced only where a page
+   explicitly asks for it, so it never leaks into large text
+   areas or competes with the blue-violet primary.
+   ============================================================ */
+
+/* Attention chip — dark amber text on soft amber (8.15:1). */
+.bisu-attention {
+    background: var(--bisu-yellow-soft);
+    color: var(--bisu-yellow-text);
+}
+
+/* Left-edge highlight for a dashboard card that needs to stand
+   out. The bar carries no text, so full-strength yellow is safe. */
+.bisu-highlight {
+    border-left: 4px solid var(--bisu-yellow);
+}
+
+/* Selected row/item. Yellow tint behind normal dark body text,
+   which stays at --bisu-text and keeps its own contrast. */
+.bisu-selected {
+    background: var(--bisu-yellow-soft);
+    color: var(--bisu-text);
+}
+
+/* ============================================================
+   STATUS SEMANTICS
+   ============================================================
+   Colour alone must never carry meaning (WCAG 1.4.1), and every
+   status in this system is already accompanied by its text
+   label, so these classes only reinforce what the label says.
+   ============================================================ */
+.bisu-success { background: var(--bisu-green-soft); color: var(--bisu-green-text); }
+.bisu-warning { background: var(--bisu-yellow-soft); color: var(--bisu-yellow-text); }
+.bisu-danger  { background: var(--bisu-danger-soft); color: var(--bisu-danger); }
+.bisu-info    { background: var(--bisu-blue-violet-soft); color: var(--bisu-blue-violet-dark); }
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ============================================================
+   SURFACES
+   ============================================================
+   This stylesheet is linked from the role topbars, which render
+   after each page's own <style> block. Equal-specificity rules
+   here therefore win on source order, so nothing below needs
+   !important — page rules stay overridable where they are more
+   specific, which keeps one-off designs intact.
+   ============================================================ */
+
+body {
+    background: var(--bisu-surface-page);
+}
+
+/* Cards, panels and form containers: one plane above the page,
+   one step of elevation, one hairline. */
+.data-card,
+.table-card,
+.metric-card,
+.chart-card,
+.stat-card,
+.filter-bar,
+.rpt-ask,
+.directory-card,
+.card {
+    background: var(--bisu-surface-card);
+    border: 1px solid var(--bisu-border-subtle);
+    box-shadow: var(--bisu-elev-low);
+}
+
+/* Interactive cards keep their existing lift, just smoother. */
+.metric-card:hover {
+    box-shadow: var(--bisu-elev-mid);
+}
+
+/* ============================================================
+   FORM FIELDS
+   ============================================================
+   Scoped to text-entry controls only. Buttons, checkboxes and
+   radios are deliberately excluded so their own styling and hit
+   areas are untouched.
+   ============================================================ */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="url"],
+select,
+textarea,
+.filter-select,
+.filter-input {
+    background: var(--bisu-field-bg);
+    border: 1px solid var(--bisu-field-border);
+    color: var(--bisu-text);
+    border-radius: 8px;
+    padding: 9px 12px;
+}
+
+/* select and date pickers size their own padding; overriding it
+   clips the native control chrome on some browsers. */
+select,
+.filter-select,
+input[type="date"],
+input[type="datetime-local"] {
+    padding: 8px 10px;
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+input[type="search"]:hover,
+select:hover,
+textarea:hover,
+.filter-select:hover,
+.filter-input:hover {
+    background: var(--bisu-field-bg-hover);
+}
+
+/* Focus: the field opens to white, the border takes the brand
+   colour, and a soft ring confirms it. Three signals, so the
+   state survives greyscale and colour-blind viewing. */
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="search"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="url"]:focus,
+select:focus,
+textarea:focus,
+.filter-select:focus,
+.filter-input:focus {
+    background: var(--bisu-field-bg-focus);
+    border-color: var(--bisu-blue-violet);
+    box-shadow: var(--bisu-elev-focus);
+    outline: none;
+}
+
+/* Keyboard focus keeps the explicit ring from the block above
+   this file's SURFACES section, layered over the field styling. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: var(--bisu-focus-ring-width) solid var(--bisu-focus-ring);
+    outline-offset: var(--bisu-focus-ring-offset);
+}
+
+::placeholder {
+    color: var(--bisu-muted-on-field);
+    opacity: 1; /* Firefox dims placeholders by default. */
+}
+
+/* Disabled fields read as unavailable without becoming illegible. */
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-muted-on-field);
+    border-color: var(--bisu-border-strong);
+    cursor: not-allowed;
+}
+
+/* Search boxes wrap a borderless input; the wrapper is the control,
+   so it carries the field styling and the focus ring. */
+.search-box {
+    background: var(--bisu-field-bg);
+    border: 1px solid var(--bisu-field-border);
+    border-radius: 8px;
+}
+
+.search-box:focus-within {
+    background: var(--bisu-field-bg-focus);
+    border-color: var(--bisu-blue-violet);
+    box-shadow: var(--bisu-elev-focus);
+}
+
+/* The inner input must stay transparent or it paints a second
+   rectangle inside the wrapper. */
+.search-box input,
+.search-box input:hover,
+.search-box input:focus {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 8px 2px;
+}
+
+/* ============================================================
+   TABLES
+   ============================================================
+   Zebra striping instead of heavier rules: rows separate on fill,
+   so the borders can stay hairlines.
+   ============================================================ */
+
+thead th {
+    background: var(--bisu-surface-sunken);
+    color: var(--bisu-text);
+    border-bottom: 1px solid var(--bisu-border-strong);
+}
+
+tbody tr:nth-child(even) {
+    background: rgba(241, 243, 250, 0.55);
+}
+
+tbody tr:hover {
+    background: var(--bisu-blue-violet-soft);
+}
+
+tbody td {
+    border-bottom: 1px solid var(--bisu-border-subtle);
+}
+
+/* ============================================================
+   ELEVATION: DROPDOWNS AND MODALS
+   ============================================================ */
+
+.notification-dropdown,
+.profile-dropdown,
+.record-action-menu {
+    background: var(--bisu-surface-card);
+    border: 1px solid var(--bisu-border-subtle);
+    box-shadow: var(--bisu-elev-mid);
+}
+
+.modal-content,
+.modal-box,
+.modal-card {
+    background: var(--bisu-surface-card);
+    border: 1px solid var(--bisu-border-subtle);
+    box-shadow: var(--bisu-elev-high);
+}
+
+/* ============================================================
+   PRINT
+   ============================================================
+   Call slips and reports are printed documents. Tinted fills and
+   shadows waste toner and grey out the page, so every surface
+   flattens back to white here.
+   ============================================================ */
+@media print {
+    body,
+    .data-card,
+    .table-card,
+    .metric-card,
+    .chart-card,
+    .filter-bar,
+    .directory-card,
+    .card,
+    thead th,
+    tbody tr:nth-child(even),
+    input,
+    select,
+    textarea {
+        background: #fff !important;
+        box-shadow: none !important;
+    }
+}
+
+/* ============================================================
+   CONTAINER-SCOPED FIELDS
+   ============================================================
+   A handful of pages style fields through a descendant selector
+   (.form-group select, .reply-box-card textarea, ...), which
+   out-ranks the plain element rules above. Matching that
+   specificity here keeps every field on the same surface.
+
+   .call-slip-signature input is deliberately NOT included: the
+   call slip is a printed document and its fields must stay
+   transparent with only a signature rule beneath them.
+   ============================================================ */
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.browse-filter-field select,
+.browse-search-wrap input,
+.filter-field select,
+.filter-field input,
+.reply-box-card textarea {
+    background: var(--bisu-field-bg);
+    border: 1px solid var(--bisu-field-border);
+    color: var(--bisu-text);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.browse-filter-field select:focus,
+.browse-search-wrap input:focus,
+.filter-field select:focus,
+.filter-field input:focus,
+.reply-box-card textarea:focus {
+    background: var(--bisu-field-bg-focus);
+    border-color: var(--bisu-blue-violet);
+    box-shadow: var(--bisu-elev-focus);
+    outline: none;
+}
+
+/* ============================================================
+   CLASS-BASED FIELDS
+   ============================================================
+   Several pages style fields by class (.input-field,
+   .form-control) rather than by element. Those selectors
+   out-rank the element rules above, so a page-level focus
+   colour would otherwise show through underneath this file's
+   purple :focus-visible outline — which is how one textarea
+   ended up rendering a green border inside a purple ring.
+
+   Declaring them here at matching specificity keeps every field
+   on the same focus colour regardless of how it is selected.
+   ============================================================ */
+
+.input-field,
+.form-control {
+    background: var(--bisu-field-bg);
+    border: 1px solid var(--bisu-field-border);
+    color: var(--bisu-text);
+}
+
+.input-field:hover,
+.form-control:hover {
+    background: var(--bisu-field-bg-hover);
+}
+
+.input-field:focus,
+.form-control:focus {
+    background: var(--bisu-field-bg-focus);
+    border-color: var(--bisu-blue-violet);
+    box-shadow: var(--bisu-elev-focus);
+    outline: none;
+}

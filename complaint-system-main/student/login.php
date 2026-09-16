@@ -65,6 +65,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Student Login - VOICE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- BISU design tokens. bisu-theme.css is intentionally NOT loaded here:
+         its element-level field rules out-rank auth.css and would restyle
+         this page rather than theme it. Login migrates onto the tokens
+         in a later phase. -->
+    <link rel="stylesheet" href="../Ui-main/assets/css/bisu-tokens.css">
+    <link rel="stylesheet" href="../Ui-main/assets/css/components.css">
+    <link rel="stylesheet" href="../Ui-main/assets/css/layout.css">
     <link rel="stylesheet" href="../Ui-main/assets/css/auth.css?v=<?= (int)$authCssVersion ?>">
 </head>
 <body>

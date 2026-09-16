@@ -39,16 +39,14 @@ if ($studentProfileId > 0 && ($schoolYearSelected !== $schoolYearCurrent || $sem
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-    body { background: #f4f6fb; }
     .main { margin-left: 260px; margin-top: 61px; padding: 25px; min-height: calc(100vh - 61px); display: flex; justify-content: center; }
     .content-wrapper { width: 100%; max-width: 700px; }
     .page-title { margin-bottom: 25px; color: #333; font-weight: 600; font-size: 24px; }
     .locked-card { background: #fff; padding: 45px 35px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #eee; text-align: center; }
-    .locked-card i.bx-lock-alt { font-size: 46px; color: #f59e0b; margin-bottom: 16px; }
+    .locked-card i.bx-lock-alt { font-size: 46px; color: #92400E; margin-bottom: 16px; }
     .locked-card h3 { font-size: 18px; color: #1f2937; margin-bottom: 10px; }
     .locked-card p { color: #6b7280; font-size: 14px; margin-bottom: 26px; line-height: 1.6; }
-    .btn-blue { padding: 12px 25px; background: #6d28d9; color: #fff; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; }
-    .btn-blue:hover { background: #5d1fa0; }
+    .btn-blue { padding: 12px 25px; background: #4338CA; color: #fff; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; }
     @media (max-width: 1024px) { .main { margin-left: 0 !important; padding: 16px !important; } }
     </style>
     </head>
@@ -199,9 +197,17 @@ if ($pageMode !== 'suggestion') {
 }
 
 if ($pageMode === 'suggestion') {
-    // Offices a suggestion can be routed to directly — the same set staff
-    // accounts and suggestion categories are matched against at submission.
-    $suggestionOffices = [];
+    // Destinations a suggestion can be sent to. There are two kinds:
+    //
+    //   - an office (ICT, Library, ...)   -> handled by that office's staff
+    //   - a college Dean's Office         -> handled by that college's dean
+    //
+    // Office entries keep their plain office name as the option value, exactly
+    // as before, so existing office routing is untouched. College entries use
+    // a "college:<id>" value, which can never collide with an office name
+    // because ':' is not part of any office label. process_suggestion.php
+    // re-validates whichever value comes back before trusting it.
+    $suggestionDestinations = [];
     try {
         $officeStmt = $pdo->query(
             "SELECT office FROM staff_profiles WHERE office IS NOT NULL AND TRIM(office) <> ''
@@ -209,11 +215,29 @@ if ($pageMode === 'suggestion') {
              SELECT office FROM suggestion_categories WHERE office IS NOT NULL AND TRIM(office) <> ''
              ORDER BY office ASC"
         );
+        $seenOffices = [];
         foreach ($officeStmt->fetchAll(PDO::FETCH_COLUMN) as $office) {
             $office = trim((string)$office);
-            if ($office !== '' && !in_array($office, $suggestionOffices, true)) {
-                $suggestionOffices[] = $office;
+            if ($office !== '' && !in_array($office, $seenOffices, true)) {
+                $seenOffices[] = $office;
+                $suggestionDestinations[] = ['value' => $office, 'label' => $office];
             }
+        }
+    } catch (PDOException $e) {
+    }
+    try {
+        // Ordered by id so the list reads CCIS, CTAS, CCJ — the order the
+        // colleges were set up in — rather than alphabetically.
+        $collegeStmt = $pdo->query('SELECT id, code, name FROM colleges ORDER BY id ASC');
+        foreach ($collegeStmt->fetchAll(PDO::FETCH_ASSOC) as $collegeRow) {
+            $code = trim((string)($collegeRow['code'] ?? ''));
+            if ($code === '') {
+                continue;
+            }
+            $suggestionDestinations[] = [
+                'value' => 'college:' . (int)$collegeRow['id'],
+                'label' => $code . " Dean's Office",
+            ];
         }
     } catch (PDOException $e) {
     }
@@ -228,7 +252,6 @@ if ($pageMode === 'suggestion') {
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-    body { background: #f4f6fb; }
     .main { margin-left: 260px; margin-top: 61px; padding: 25px; min-height: calc(100vh - 61px); display: flex; justify-content: center; }
     .content-wrapper { width: 100%; max-width: 800px; }
     .page-title { margin-bottom: 25px; color: #333; font-weight: 600; font-size: 24px; text-align: left; }
@@ -236,25 +259,24 @@ if ($pageMode === 'suggestion') {
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; font-size: 14px; font-weight: 500; color: #444; margin-bottom: 8px; }
     .input-field { width: 100%; padding: 12px 15px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; font-size: 14px; outline: none; transition: 0.2s; }
-    .input-field:focus { border-color: #10b981; background: #fff; box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
+    .input-field:focus { border-color: #4338CA; background: #fff; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
     .file-upload-wrapper { position: relative; border: 2px dashed #e5e7eb; border-radius: 8px; background: #f9fafb; padding: 30px; text-align: center; transition: 0.2s; cursor: pointer; }
-    .file-upload-wrapper:hover { border-color: #10b981; background: #f0fdf4; }
-    .file-upload-wrapper i { font-size: 40px; color: #10b981; margin-bottom: 10px; }
+    .file-upload-wrapper:hover { border-color: #4338CA; background: #EEF2FF; }
+    .file-upload-wrapper i { font-size: 40px; color: #4338CA; margin-bottom: 10px; }
     .file-upload-wrapper p { font-size: 14px; color: #6b7280; margin-bottom: 5px; }
-    .file-upload-wrapper span { font-size: 12px; color: #9ca3af; }
+    .file-upload-wrapper span { font-size: 12px; color: #6B7280; }
     .file-input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-    .file-name-display { margin-top: 10px; font-size: 13px; color: #10b981; font-weight: 500; display: none; }
+    .file-name-display { margin-top: 10px; font-size: 13px; color: #15803D; font-weight: 500; display: none; }
     .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; }
     .checkbox-group input { width: 16px; height: 16px; cursor: pointer; }
     .checkbox-group label { margin: 0; font-size: 14px; cursor: pointer; }
-    .btn-green { padding: 12px 25px; background: #10b981; color: #fff; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 500; cursor: pointer; border: none; transition: 0.2s; }
-    .btn-green:hover { background: #059669; }
+    .btn-green { padding: 12px 25px; background: #4338CA; color: #fff; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 500; cursor: pointer; border: none; transition: 0.2s; }
     /* Flash modal */
     .flash-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 9999; }
-    .flash-card { background: #fff; padding: 22px 26px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); max-width: 420px; width: calc(100% - 40px); text-align: center; border-left: 6px solid #10b981; }
+    .flash-card { background: #fff; padding: 22px 26px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); max-width: 420px; width: calc(100% - 40px); text-align: center; border-left: 6px solid #15803D; }
     .flash-card h3 { margin-bottom: 8px; color: #111827; font-size: 18px; }
     .flash-card p { color: #4b5563; font-size: 14px; margin-bottom: 14px; }
-    .flash-close { display: inline-block; padding: 8px 14px; background: #10b981; color: #fff; border-radius: 8px; text-decoration: none; cursor: pointer; border: none; }
+    .flash-close { display: inline-block; padding: 8px 14px; background: #15803D; color: #fff; border-radius: 8px; text-decoration: none; cursor: pointer; border: none; }
     </style>
     </head>
     <body>
@@ -268,15 +290,16 @@ if ($pageMode === 'suggestion') {
                     <fieldset style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
                         <legend style="font-weight: 600; color: #333; padding: 0 10px;">Suggestion Details <span style="color: red;">*</span></legend>
                         <div class="form-group">
-                            <label>Select Office <span style="color: red;">*</span></label>
+                            <label>Select Destination <span style="color: red;">*</span></label>
                             <select name="office" class="input-field" required>
-                                <option value="" disabled <?php echo empty($submissionDraft['office']) ? 'selected' : ''; ?>>Select an office...</option>
-                                <?php foreach ($suggestionOffices as $officeOption): ?>
-                                    <option value="<?php echo htmlspecialchars($officeOption, ENT_QUOTES, 'UTF-8'); ?>" <?php echo draft_selected($submissionDraft, 'office', $officeOption); ?>><?php echo htmlspecialchars($officeOption, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <option value="" disabled <?php echo empty($submissionDraft['office']) ? 'selected' : ''; ?>>Select a destination...</option>
+                                <?php foreach ($suggestionDestinations as $destinationOption): ?>
+                                    <option value="<?php echo htmlspecialchars($destinationOption['value'], ENT_QUOTES, 'UTF-8'); ?>" <?php echo draft_selected($submissionDraft, 'office', $destinationOption['value']); ?>><?php echo htmlspecialchars($destinationOption['label'], ENT_QUOTES, 'UTF-8'); ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <?php if ($suggestionOffices === []): ?>
-                                <div class="help-text" style="color:#b45309;font-size:12px;margin-top:6px;">No offices have been set up yet. Please contact the SAS Office.</div>
+                            <div class="help-text" style="color:#6b7280;font-size:12px;margin-top:6px;">Choose the office or the College Dean&rsquo;s Office your suggestion is intended for.</div>
+                            <?php if ($suggestionDestinations === []): ?>
+                                <div class="help-text" style="color:#b45309;font-size:12px;margin-top:6px;">No destinations have been set up yet. Please contact the SAS Office.</div>
                             <?php endif; ?>
                         </div>
                         <div class="form-group">
@@ -373,10 +396,6 @@ if ($pageMode === 'suggestion') {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb; 
-}
-
 /* ===== MAIN CONTENT ===== */
 .main {
     margin-left: 260px;
@@ -415,29 +434,29 @@ body {
 .incident-details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .form-group label { display: block; font-size: 14px; font-weight: 500; color: #444; margin-bottom: 8px; }
 .input-field { width: 100%; padding: 12px 15px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; font-size: 14px; outline: none; transition: 0.2s; }
-.input-field:focus { border-color: #6d28d9; background: #fff; box-shadow: 0 0 0 3px rgba(109,40,217,0.1); }
+.input-field:focus { border-color: #4338CA; background: #fff; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
 .help-text { margin-top: 8px; font-size: 12px; color: #6b7280; line-height: 1.5; }
 .reported-type-switch { display: flex; gap: 10px; flex-wrap: wrap; }
 .reported-type-option { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: #374151; background: #fff; }
 .reported-type-option:hover { border-color: #c4b5fd; }
-.reported-type-option:has(input:checked) { border-color: #7c3aed; background: #f5f3ff; color: #5b21b6; }
-.reported-type-option input { accent-color: #7c3aed; margin: 0; }
+.reported-type-option:has(input:checked) { border-color: #4F46E5; background: #f5f3ff; color: #3730A3; }
+.reported-type-option input { accent-color: #4F46E5; margin: 0; }
 .student-picker { position: relative; }
 .student-search-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
 .student-picker-input { flex: 1 1 auto; min-width: 0; width: auto; padding: 12px 15px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; font-size: 14px; font-family: inherit; line-height: 1.4; outline: none; transition: 0.2s; box-sizing: border-box; }
-.student-picker-input:focus { border-color: #6d28d9; background: #fff; box-shadow: 0 0 0 3px rgba(109,40,217,0.1); }
+.student-picker-input:focus { border-color: #4338CA; background: #fff; box-shadow: 0 0 0 3px rgba(67, 56, 202,0.1); }
 .student-picker-options { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 10px 24px rgba(15,23,42,0.12); max-height: 220px; overflow-y: auto; z-index: 20; display: none; }
 .student-option { width: 100%; padding: 10px 12px; text-align: left; border: none; background: #fff; cursor: pointer; font-size: 13px; color: #374151; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
-.student-option:hover, .student-option.active { background: #f5f3ff; color: #5b21b6; }
-.student-option.selected { background: #ede9fe; font-weight: 600; }
+.student-option:hover, .student-option.active { background: #f5f3ff; color: #3730A3; }
+.student-option.selected { background: #E0E7FF; font-weight: 600; }
 .student-option-name { font-weight: 600; color: #111827; }
 .student-option-details { font-size: 12px; color: #6b7280; }
 .student-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.student-chip { display: inline-flex; align-items: center; gap: 6px; background: #ede9fe; color: #5b21b6; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.student-chip { display: inline-flex; align-items: center; gap: 6px; background: #E0E7FF; color: #3730A3; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .student-chip button { border: none; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 
 /* "Browse students" link + modal */
-.browse-students-btn { flex: 0 0 auto; box-sizing: border-box; border: 1px solid #6d28d9; background: #fff; color: #6d28d9; font-weight: 700; font-family: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; padding: 12px 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.browse-students-btn { flex: 0 0 auto; box-sizing: border-box; border: 1px solid #4338CA; background: #fff; color: #4338CA; font-weight: 700; font-family: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; padding: 12px 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .browse-students-btn:hover { background: #f5f3ff; }
 .browse-students-btn i { font-size: 16px; }
 .browse-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
@@ -445,7 +464,7 @@ body {
 .browse-modal { background: #fff; border-radius: 14px; width: min(880px, 100%); max-height: min(720px, 92vh); display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(15,23,42,0.3); overflow: hidden; }
 .browse-modal-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #e5e7eb; }
 .browse-modal-header-left { display: flex; align-items: center; gap: 12px; }
-.browse-modal-icon { width: 38px; height: 38px; border-radius: 10px; background: #ede9fe; color: #6d28d9; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.browse-modal-icon { width: 38px; height: 38px; border-radius: 10px; background: #E0E7FF; color: #4338CA; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
 .browse-modal-title { font-weight: 700; font-size: 17px; color: #111827; }
 .browse-modal-subtitle { font-size: 13px; color: #6b7280; margin-top: 2px; }
 .browse-modal-close { border: none; background: transparent; font-size: 22px; line-height: 1; color: #6b7280; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -456,12 +475,12 @@ body {
 .browse-filter-field select { padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: #fff; color: #111827; }
 .browse-filter-search { flex: 1 1 220px; }
 .browse-search-wrap { position: relative; display: flex; align-items: center; }
-.browse-search-wrap i { position: absolute; left: 10px; color: #9ca3af; font-size: 15px; }
+.browse-search-wrap i { position: absolute; left: 10px; color: #6B7280; font-size: 15px; }
 .browse-search-wrap input { width: 100%; padding: 9px 10px 9px 32px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: #fff; color: #111827; }
 .browse-modal-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 8px; flex-wrap: wrap; gap: 10px; }
 .browse-total-count { font-size: 13px; font-weight: 700; color: #111827; }
 .browse-filter-clear { flex: 0 0 auto; min-width: 0; }
-.browse-clear-filters-btn { height: 38px; padding: 0 4px; border: none; background: none; font-size: 13px; font-weight: 700; color: #6b46c1; cursor: pointer; white-space: nowrap; }
+.browse-clear-filters-btn { height: 38px; padding: 0 4px; border: none; background: none; font-size: 13px; font-weight: 700; color: #3730A3; cursor: pointer; white-space: nowrap; }
 .browse-clear-filters-btn:hover { text-decoration: underline; }
 .browse-table-wrap { flex: 1; overflow-y: auto; padding: 0 22px 8px; }
 .browse-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -472,9 +491,9 @@ body {
 .browse-table tbody tr.checked { background: #eff6ff; }
 .browse-table td { padding: 8px 10px; vertical-align: middle; color: #374151; }
 .browse-row-name-cell { display: flex; align-items: center; gap: 10px; }
-.browse-row-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #ede9fe; }
+.browse-row-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #E0E7FF; }
 .browse-row-name { font-weight: 600; color: #111827; }
-.browse-modal-empty { text-align: center; color: #9ca3af; font-size: 13px; padding: 30px 10px; }
+.browse-modal-empty { text-align: center; color: #6B7280; font-size: 13px; padding: 30px 10px; }
 .browse-modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid #e5e7eb; }
 .browse-cancel-btn { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .browse-cancel-btn:hover { background: #f3f4f6; }
@@ -500,13 +519,13 @@ body {
 }
 
 .file-upload-wrapper:hover {
-    border-color: #6d28d9;
-    background: #f5f3f7;
+    border-color: #4338CA;
+    background: #EEF2FF;
 }
 
 .file-upload-wrapper i {
     font-size: 40px;
-    color: #6d28d9;
+    color: #4338CA;
     margin-bottom: 10px;
 }
 
@@ -518,7 +537,7 @@ body {
 
 .file-upload-wrapper span {
     font-size: 12px;
-    color: #9ca3af;
+    color: #6B7280;
 }
 
 .file-input {
@@ -534,7 +553,7 @@ body {
 .file-name-display {
     margin-top: 10px;
     font-size: 13px;
-    color: #10b981;
+    color: #15803D;
     font-weight: 500;
     display: none;
 }
@@ -561,7 +580,7 @@ body {
 
 .btn-blue { 
     padding: 12px 25px; 
-    background: #6d28d9; 
+    background: #4338CA; 
     color: #fff; 
     border-radius: 8px; 
     text-decoration: none; 
@@ -571,14 +590,13 @@ body {
     border: none; 
     transition: 0.2s;
 }
-.btn-blue:hover { background: #5d1fa0; }
 
 /* Flash modal (complaint view) */
 .flash-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 9999; }
-.flash-card { background: #fff; padding: 22px 26px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); max-width: 420px; width: calc(100% - 40px); text-align: center; border-left: 6px solid #10b981; }
+.flash-card { background: #fff; padding: 22px 26px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); max-width: 420px; width: calc(100% - 40px); text-align: center; border-left: 6px solid #15803D; }
 .flash-card h3 { margin-bottom: 8px; color: #111827; font-size: 18px; }
 .flash-card p { color: #4b5563; font-size: 14px; margin-bottom: 14px; }
-.flash-close { display: inline-block; padding: 8px 14px; background: #10b981; color: #fff; border-radius: 8px; text-decoration: none; cursor: pointer; border: none; }
+.flash-close { display: inline-block; padding: 8px 14px; background: #15803D; color: #fff; border-radius: 8px; text-decoration: none; cursor: pointer; border: none; }
 
 </style>
 </head>
@@ -848,7 +866,7 @@ body {
                 </fieldset>
 
                 <div style="font-size: 13px; color: #6b7280; margin-bottom: 20px; line-height: 1.6;">
-                    General complaints are sent to the admin. College-related complaints are sent directly to your college dean.
+                    Complaints about a faculty member are sent to the HR Office. All other complaints are sent to the SAS Office.
                 </div>
 
                 <button type="submit" class="btn-blue">Submit Complaint</button>
@@ -1411,8 +1429,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (routingHint) {
             routingHint.textContent = isFaculty
-                ? 'This complaint will be sent automatically to the SAS Director.'
-                : "This complaint will be sent automatically to the dean of the reported student's college.";
+                ? 'This complaint will be sent automatically to the HR Office.'
+                : 'This complaint will be sent automatically to the SAS Office.';
         }
 
         syncPersonComplainedOf();

@@ -51,7 +51,7 @@
 
 .menu li a:hover,
 .menu li a.active {
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
 }
 

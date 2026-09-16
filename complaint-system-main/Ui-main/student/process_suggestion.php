@@ -202,17 +202,66 @@ try {
         $categoryId = (int)$categoryRow['id'];
     }
 
-    $categoryOffice = $officeInput;
-    $route = $categoryOffice !== ''
-        ? ['role' => 'staff', 'user_id' => 0]
-        : resolve_ticket_route($pdo, 'suggestion', $categoryId, $student['college_id'] !== null ? (int)$student['college_id'] : null);
-    $recipientRole = (string)$route['role'];
-    $recipientUserId = isset($route['user_id']) ? (int)$route['user_id'] : 0;
-    // Office-routed suggestions use the office column and stay outside admin/dean scopes.
-    // Set college_id based on routing: if routed to admin/general, store NULL so
-    // the suggestion is not visible in dean scopes. If routed to dean, store
-    // the student's college id.
-    $collegeId = $recipientRole === 'admin' ? null : ($student['college_id'] !== null ? (int)$student['college_id'] : null);
+    // The student picks one destination, which is either an office or a
+    // College Dean's Office. A college is submitted as "college:<id>"; the id
+    // is re-checked against the colleges table here, so a tampered value can
+    // never attach a suggestion to a college that does not exist.
+    //
+    // Which destination was chosen decides both columns, and the two are
+    // mutually exclusive:
+    //   office   -> office = <name>, college_id = NULL  (staff handle it)
+    //   college  -> office = NULL,   college_id = <id>  (that dean handles it)
+    $destinationCollegeId = null;
+    if (preg_match('/^college:(\d+)$/', $officeInput, $destinationMatches)) {
+        $candidateCollegeId = (int)$destinationMatches[1];
+        $collegeCheckStmt = $pdo->prepare('SELECT id FROM colleges WHERE id = :id LIMIT 1');
+        $collegeCheckStmt->execute([':id' => $candidateCollegeId]);
+        // fetchColumn() returns false when nothing matched, and (int)false is
+        // 0 — so "college:0" would compare equal to its own candidate id and
+        // slip through. The explicit > 0 test is what rejects it.
+        $verifiedCollegeId = (int)$collegeCheckStmt->fetchColumn();
+        if ($candidateCollegeId <= 0 || $verifiedCollegeId !== $candidateCollegeId) {
+            throw new RuntimeException('The selected college is invalid. Please choose a destination again.');
+        }
+        $destinationCollegeId = $candidateCollegeId;
+    }
+
+    if ($destinationCollegeId !== null) {
+        // Dean destination. The suggestion belongs to the college the student
+        // chose, not to the college the student happens to be enrolled in.
+        $categoryOffice = '';
+        $recipientRole = 'dean';
+        $recipientUserId = 0;
+        $collegeId = $destinationCollegeId;
+    } else {
+        // Office destination — unchanged from before, except that college_id
+        // is now left NULL so an office suggestion no longer also surfaces in
+        // the student's own dean's scope.
+        //
+        // The office is checked against the very list the dropdown is built
+        // from. Without this, anything that is not a valid "college:<id>"
+        // value (including a malformed one such as "college:abc") would be
+        // stored as an office name that matches no staff account, leaving a
+        // suggestion nobody is ever notified about.
+        $officeCheckStmt = $pdo->prepare(
+            "SELECT 1 FROM (
+                 SELECT office FROM staff_profiles WHERE office IS NOT NULL AND TRIM(office) <> ''
+                 UNION
+                 SELECT office FROM suggestion_categories WHERE office IS NOT NULL AND TRIM(office) <> ''
+             ) AS known_offices
+             WHERE LOWER(TRIM(office)) = LOWER(TRIM(:office))
+             LIMIT 1"
+        );
+        $officeCheckStmt->execute([':office' => $officeInput]);
+        if ($officeCheckStmt->fetchColumn() === false) {
+            throw new RuntimeException('The selected destination is invalid. Please choose a destination again.');
+        }
+
+        $categoryOffice = $officeInput;
+        $recipientRole = 'staff';
+        $recipientUserId = 0;
+        $collegeId = null;
+    }
 
     $insertStmt = $pdo->prepare(
         'INSERT INTO suggestions (
@@ -264,7 +313,23 @@ try {
 
     $suggestionId = (int)$pdo->lastInsertId();
 
-    $recipientLabel = $recipientRole === 'staff' ? $categoryOffice : ($recipientRole === 'dean' ? 'your college dean' : 'admin');
+    // Name the destination the student actually chose. For a dean this is the
+    // selected college, which is not necessarily the student's own college.
+    $recipientLabel = 'admin';
+    if ($recipientRole === 'staff') {
+        $recipientLabel = $categoryOffice;
+    } elseif ($recipientRole === 'dean') {
+        $recipientLabel = "the College Dean's Office";
+        try {
+            $labelStmt = $pdo->prepare('SELECT code FROM colleges WHERE id = :id LIMIT 1');
+            $labelStmt->execute([':id' => $collegeId]);
+            $labelCode = trim((string)$labelStmt->fetchColumn());
+            if ($labelCode !== '') {
+                $recipientLabel = $labelCode . " Dean's Office";
+            }
+        } catch (PDOException $e) {
+        }
+    }
     $insertNotif = $pdo->prepare(
         'INSERT INTO notifications (user_id, type, message, ticket_type, ticket_id, is_read)
          VALUES (:user_id, :type, :message, :ticket_type, :ticket_id, :is_read)'
@@ -274,6 +339,28 @@ try {
         $staffStmt = $pdo->prepare("SELECT u.id FROM users u INNER JOIN staff_profiles sp ON sp.user_id = u.id WHERE u.role = 'staff' AND u.is_active = 1 AND sp.status = 'active' AND LOWER(TRIM(sp.office)) = LOWER(TRIM(:office))");
         $staffStmt->execute([':office' => $categoryOffice]);
         foreach ($staffStmt->fetchAll() as $target) {
+            $insertNotif->execute([
+                ':user_id' => (int)$target['id'],
+                ':type' => 'new_suggestion',
+                ':message' => $studentDisplayName . ' submitted a new suggestion.',
+                ':ticket_type' => 'suggestion',
+                ':ticket_id' => $suggestionId,
+                ':is_read' => 0,
+            ]);
+        }
+    } elseif ($recipientRole === 'dean' && $collegeId !== null) {
+        // Notify every active dean assigned to the chosen college. There was
+        // no dean branch here before — office routing was the only path a
+        // suggestion could take — so without this the selected dean would
+        // never be told that the suggestion had arrived.
+        $deanNotifyStmt = $pdo->prepare(
+            "SELECT u.id
+               FROM users u
+               INNER JOIN dean_profiles dp ON dp.user_id = u.id
+              WHERE u.role = 'dean' AND u.is_active = 1 AND dp.college_id = :college_id"
+        );
+        $deanNotifyStmt->execute([':college_id' => $collegeId]);
+        foreach ($deanNotifyStmt->fetchAll() as $target) {
             $insertNotif->execute([
                 ':user_id' => (int)$target['id'],
                 ':type' => 'new_suggestion',

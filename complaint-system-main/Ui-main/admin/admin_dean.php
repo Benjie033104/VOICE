@@ -327,10 +327,6 @@ try {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 /* ===== MAIN CONTENT ===== */
 .main {
     margin-left: 260px;
@@ -410,7 +406,7 @@ body {
 }
 
 .flash-popup-success {
-    border: 1px solid #10b98155;
+    border: 1px solid #15803D55;
     background: #ecfdf5;
     color: #065f46;
 }
@@ -484,13 +480,11 @@ body {
     border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     cursor: pointer;
     transition: 0.2s;
 }
-
-.btn-add:hover { background: #3b6fd1; }
 
 /* TABLE */
 .table-card {
@@ -550,7 +544,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 
 /* Badges */
 .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.status-active   { background: #d1fae5; color: #059669; }
+.status-active   { background: #d1fae5; color: #15803D; }
 .status-inactive { background: #fee2e2; color: #b91c1c; }
 
 .college-badge { background: #e0f2fe; color: #0284c7; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; }
@@ -574,8 +568,8 @@ tbody tr:hover { background-color: #fcfcfc; }
     cursor: pointer;
 }
 
-.btn-edit   { background: #10b981; }
-.btn-edit:hover   { background: #059669; }
+.btn-edit   { background: #15803D; }
+.btn-edit:hover   { background: #15803D; }
 .btn-delete { background: #ef4444; }
 .btn-delete:hover { background: #dc2626; }
 
@@ -630,18 +624,15 @@ tbody tr:hover { background-color: #fcfcfc; }
     width: 100%; padding: 10px 15px; border: 1px solid #ddd;
     border-radius: 8px; font-size: 13px; color: #333; outline: none; transition: 0.2s;
 }
-.form-group input:focus,
-.form-group select:focus { border-color: #4F8CFF; }
 
 .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
 .btn-cancel { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #f4f6fb; color: #555; }
 .btn-cancel:hover { background: #e5e7eb; }
-.btn-submit { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #4F8CFF; color: #fff; font-weight: 500; }
-.btn-submit:hover { background: #3b6fd1; }
+.btn-submit { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #4338CA; color: #fff; font-weight: 500; }
 
 .empty-row {
     text-align: center;
-    color: #9ca3af;
+    color: #6B7280;
     padding: 20px 0;
 }
 

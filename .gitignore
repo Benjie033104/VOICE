@@ -5,3 +5,5 @@ complaint-system-main/Ui-main/smtp_config.php
 # Real Groq API key — copy groq_config.example.php to groq_config.php
 # and fill in your own value. Never commit groq_config.php.
 complaint-system-main/Ui-main/groq_config.php
+
+smtp_config.php

@@ -121,6 +121,9 @@ if ($issuerRole === 'dean') {
     $formTitle = 'CALL SLIP - ' . ($issuerCollegeCode !== '' ? $issuerCollegeCode . " DEAN'S OFFICE" : "DEAN'S OFFICE");
 } elseif ($issuerRole === 'admin') {
     $formTitle = 'CALL SLIP - SAS';
+} elseif ($issuerRole === 'hr') {
+    // HR is one campus-wide office, so there is no college code to prefix.
+    $formTitle = 'CALL SLIP - HR OFFICE';
 } else {
     $formTitle = 'CALL SLIP';
 }
@@ -147,7 +150,6 @@ $issuedAt = (string)($callSlip['issued_at'] ?? '');
 <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-body { background: #f4f6fb; }
 
 .call-slip-page-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
 .call-slip-page-sheet { width: min(640px, 100%); max-height: 90vh; overflow-y: auto; background: #fffdf6; border-radius: 14px; box-shadow: 0 30px 60px rgba(15,23,42,0.3); }
@@ -194,11 +196,11 @@ body { background: #f4f6fb; }
 .call-slip-signature .role { margin-top: 4px; font-size: 11px; font-weight: 400; letter-spacing: 0.04em; color: #111827; }
 
 .call-slip-page-actions { display: flex; justify-content: flex-end; padding: 16px 30px 26px; }
-.call-slip-close-btn { border: none; background: #6d28d9; color: #fff; font-weight: 700; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-.call-slip-close-btn:hover { background: #5b21b6; }
+.call-slip-close-btn { border: none; background: #4338CA; color: #fff; font-weight: 700; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.call-slip-close-btn:hover { background: #3730A3; }
 
 .call-slip-error-card { width: min(440px, 100%); background: #fff; border-radius: 14px; box-shadow: 0 30px 60px rgba(15,23,42,0.3); padding: 30px; text-align: center; }
-.call-slip-error-card i { font-size: 40px; color: #f59e0b; margin-bottom: 12px; }
+.call-slip-error-card i { font-size: 40px; color: #92400E; margin-bottom: 12px; }
 .call-slip-error-card p { font-size: 14px; color: #111827; margin-bottom: 18px; line-height: 1.5; }
 </style>
 </head>
@@ -267,7 +269,7 @@ body { background: #f4f6fb; }
                     <div class="call-slip-footer-row">
                         <div class="call-slip-signature">
                             <div class="name"><?php echo e($issuerName); ?></div>
-                            <div class="role"><?php echo e($issuerRole === 'dean' ? 'Dean' : ($issuerRole === 'admin' ? 'SAS Director' : ucfirst($issuerRole))); ?></div>
+                            <div class="role"><?php echo e($issuerRole === 'dean' ? 'Dean' : ($issuerRole === 'hr' ? 'HR Officer' : ($issuerRole === 'admin' ? 'SAS Director' : ucfirst($issuerRole)))); ?></div>
                         </div>
                     </div>
                 </div>

@@ -22,10 +22,6 @@ if (session_status() === PHP_SESSION_NONE) {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 /* ===== MAIN CONTENT ===== */
 /* pushed right by sidebar width, pushed down by topbar height */
 .main {

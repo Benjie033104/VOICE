@@ -52,7 +52,7 @@
 
 .menu li a:hover,
 .menu li a.active {
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
 }
 
@@ -116,21 +116,9 @@
 
 <?php
 $current = basename($_SERVER['PHP_SELF']);
-$pendingComplaintCount = 0;
-$deanUserId = (int)($_SESSION['user_id'] ?? 0);
-
-try {
-    $pendingComplaintStmt = $pdo->prepare(
-        "SELECT COUNT(*) FROM complaints c
-         INNER JOIN dean_profiles dp ON dp.college_id = c.college_id
-         WHERE dp.user_id = :user_id
-           AND c.approval_status = 'approved'
-           AND COALESCE(c.status, 'new') <> 'resolved'"
-    );
-    $pendingComplaintStmt->execute([':user_id' => $deanUserId]);
-    $pendingComplaintCount = (int)$pendingComplaintStmt->fetchColumn();
-} catch (PDOException $e) {
-}
+// Phase 6: the unresolved-complaint badge was removed along with the
+// Complaints nav item. The Dean no longer handles complaints, so there is no
+// count to show and no reason to query the complaints table from the sidebar.
 ?>
 
 <div class="sidebar">
@@ -140,12 +128,6 @@ try {
         <li>
             <a href="dean_dashboard.php" class="<?= $current === 'dean_dashboard.php' ? 'active' : '' ?>">
                 <i class='bx bx-pie-chart-alt-2'></i> Dashboard
-            </a>
-        </li>
-        <li>
-            <a href="dean_complaints.php" class="<?= $current === 'dean_complaints.php' ? 'active' : '' ?>">
-                <i class='bx bx-error-circle'></i> Complaints
-                <span class="complaint-badge" aria-label="<?= $pendingComplaintCount ?> unresolved complaints"><?= $pendingComplaintCount ?></span>
             </a>
         </li>
         <li>

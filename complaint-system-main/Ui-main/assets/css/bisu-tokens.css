@@ -1,0 +1,280 @@
+/* ============================================================
+   BISU DESIGN TOKENS — Voice Complaints System
+   ============================================================
+   The single source of truth for colour, type, space, radius,
+   elevation and z-index.
+
+   This file declares VARIABLES ONLY. It contains no selectors
+   that match existing markup, so loading it on any page — the
+   login screens included — cannot change how that page looks.
+   That is deliberate: pages adopt the system by referring to
+   these tokens, never by being overridden from underneath.
+
+   Load order everywhere:
+       bisu-tokens.css   (this file)   variables
+       bisu-theme.css                  app surfaces + fields
+       components.css                  .ui-* component library
+       layout.css                      spacing + responsive
+
+   Contrast ratios in comments are WCAG 2.1, measured against the
+   surface the value is actually used on. Normal text needs
+   4.5:1; large text and non-text UI need 3:1.
+   ============================================================ */
+
+:root {
+
+    /* ========================================================
+       1. BRAND — blue-violet
+       ========================================================
+       Bohol Island State University's identity, tuned for
+       screen use. The seal's blue at full saturation is too
+       bright for large areas, so the ramp is anchored on
+       indigo-600/700, which stay legible both as text on white
+       and as a fill carrying white text.
+       ======================================================== */
+    --bisu-primary-700: #3730A3;   /* hover/pressed  white on it 9.93:1 */
+    --bisu-primary-600: #4338CA;   /* PRIMARY        7.90:1 both ways  */
+    --bisu-primary-500: #4F46E5;   /* secondary chart series           */
+    --bisu-primary-100: #E0E7FF;   /* bars, borders  — background only */
+    --bisu-primary-50:  #EEF2FF;   /* active nav, row hover            */
+
+    /* ========================================================
+       2. ACCENT — yellow
+       ========================================================
+       Supporting only; it must never compete with the primary.
+       #F59E0B as text on white is 2.15:1 and fails badly, so
+       full-strength yellow is restricted to fills that carry no
+       text of their own. Any yellow TEXT uses --bisu-accent-text.
+       ======================================================== */
+    --bisu-accent-500:  #F59E0B;   /* fills: bars, chips, edge accents */
+    --bisu-accent-100:  #FEF3C7;   /* attention background             */
+    --bisu-accent-text: #92400E;   /* 7.09:1 white / 6.37:1 on -100    */
+
+    /* ========================================================
+       3. SEMANTIC STATUS
+       ========================================================
+       One colour per meaning, used identically on every page.
+       Each has a solid form (white text on it) and a soft pair
+       (dark text on tint) for badges.
+
+       Colour never carries meaning alone — every status in this
+       system ships with its text label (WCAG 1.4.1).
+       ======================================================== */
+    --bisu-success-600: #15803D;   /* white on it 5.02:1 */
+    --bisu-success-50:  #DCFCE7;
+    --bisu-success-text:#14532D;   /* 8.30:1 on -50 */
+
+    --bisu-warning-600: #B45309;   /* white on it 5.02:1 */
+    --bisu-warning-50:  #FEF3C7;
+    --bisu-warning-text:#92400E;   /* 6.37:1 on -50 */
+
+    --bisu-danger-600:  #B91C1C;   /* white on it 6.47:1 */
+    --bisu-danger-50:   #FEE2E2;
+    --bisu-danger-text: #991B1B;   /* 6.80:1 on -50 */
+
+    --bisu-info-600:    #4338CA;   /* active / in progress — the brand */
+    --bisu-info-50:     #EEF2FF;
+    --bisu-info-text:   #3730A3;   /* 8.88:1 on -50 */
+
+    /* ========================================================
+       4. NEUTRAL SURFACES
+       ========================================================
+       Four planes. Each step is small on purpose: the eye reads
+       the boundary while the page still reads as white.
+
+         page    the ground
+         card    lifts off the page      1.08:1
+         sunken  recesses into the card  1.11:1
+
+       Inputs sit on the sunken plane so a field has visible
+       extent before it is focused.
+       ======================================================== */
+    --bisu-bg:            #F4F6FB;
+    --bisu-surface:       #FFFFFF;
+    --bisu-surface-sunken:#F1F3FA;
+    --bisu-surface-hover: #EDEFF9;
+
+    /* ========================================================
+       5. BORDERS
+       ======================================================== */
+    /* Hairline dividers, where a shadow already does the work.
+       Decorative — carries no information, so 3:1 does not apply. */
+    --bisu-border:        #E5E7EB;
+    --bisu-border-strong: #D4D8E3;
+    /* Control boundaries DO carry information (WCAG 1.4.11), so
+       this is the lightest grey reaching 3:1 on a white card.
+       #E5E7EB is 1.24:1 and reads as decoration, not structure. */
+    --bisu-border-field:  #8A90A2;   /* 3.19:1 */
+
+    /* ========================================================
+       6. TEXT
+       ======================================================== */
+    --bisu-text:          #111827;   /* 17.74:1 on white */
+    --bisu-text-secondary:#374151;   /* 10.31:1 */
+    --bisu-text-muted:    #6B7280;   /*  4.83:1 on white, 4.62:1 on --bisu-bg */
+    /* #6B7280 drops to 4.36:1 on the sunken plane and fails, so
+       text sitting inside a field uses this instead. */
+    --bisu-text-on-field: #5F6875;   /*  5.64:1 on white, 5.09:1 on sunken */
+    --bisu-text-inverse:  #FFFFFF;
+
+    /* ========================================================
+       7. TYPOGRAPHY
+       ========================================================
+       Two families, each doing what it is good at.
+
+       Poppins is the brand voice and stays on headings, nav and
+       buttons. It is geometric and friendly, but its figures are
+       proportional and it gets muddy below 14px — which is most
+       of a complaints table.
+
+       Inter carries body text, form fields and data. It was cut
+       for UI at small sizes and, critically, supports tabular
+       numerals, so ticket numbers, counts and dates hold their
+       columns instead of shifting between renders.
+       ======================================================== */
+    --bisu-font-ui:   'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bisu-font-data: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Eight steps, replacing the 43 sizes found in the audit.
+       12px is the floor — nothing smaller carries body text. */
+    --bisu-text-xs:   12px;   /* labels, badges, table meta   */
+    --bisu-text-sm:   13px;   /* dense table cells            */
+    --bisu-text-base: 14px;   /* body, inputs, buttons        */
+    --bisu-text-md:   16px;   /* emphasised body, card titles */
+    --bisu-text-lg:   18px;   /* section headings             */
+    --bisu-text-xl:   20px;   /* card / panel titles          */
+    --bisu-text-2xl:  24px;   /* page titles                  */
+    --bisu-text-3xl:  30px;   /* dashboard stat figures       */
+
+    --bisu-weight-normal:   400;
+    --bisu-weight-medium:   500;
+    --bisu-weight-semibold: 600;
+    --bisu-weight-bold:     700;
+
+    --bisu-leading-tight:  1.25;   /* headings */
+    --bisu-leading-normal: 1.5;    /* body     */
+    --bisu-leading-relaxed:1.7;    /* prose    */
+
+    /* ========================================================
+       8. SPACING — 4px base
+       ========================================================
+       The audit found spacing values with no rhythm. Every gap,
+       pad and margin should land on this scale.
+       ======================================================== */
+    --bisu-space-1:  4px;
+    --bisu-space-2:  8px;
+    --bisu-space-3:  12px;
+    --bisu-space-4:  16px;
+    --bisu-space-5:  20px;
+    --bisu-space-6:  24px;
+    --bisu-space-8:  32px;
+    --bisu-space-10: 40px;
+    --bisu-space-12: 48px;
+    --bisu-space-16: 64px;
+
+    /* ========================================================
+       9. RADIUS
+       ======================================================== */
+    --bisu-radius-sm:   6px;    /* badges, chips        */
+    --bisu-radius-md:   8px;    /* buttons, inputs      */
+    --bisu-radius-lg:   12px;   /* cards, panels        */
+    --bisu-radius-xl:   16px;   /* modals               */
+    --bisu-radius-full: 9999px; /* pills, avatars       */
+
+    /* ========================================================
+       10. ELEVATION
+       ========================================================
+       Four steps. Shadows are tinted with the brand's deep
+       indigo rather than pure black, so they read as depth in
+       this palette instead of grey haze.
+
+         flat  page sections, table rows
+         low   cards, panels, form blocks
+         mid   dropdowns, popovers
+         high  modals — used sparingly
+
+       Inputs stay flat and rely on a focus ring instead.
+       ======================================================== */
+    --bisu-elev-flat: none;
+    --bisu-elev-low:  0 1px 2px rgba(30, 27, 75, 0.04), 0 2px 8px rgba(30, 27, 75, 0.06);
+    --bisu-elev-mid:  0 2px 4px rgba(30, 27, 75, 0.04), 0 8px 20px rgba(30, 27, 75, 0.10);
+    --bisu-elev-high: 0 8px 16px rgba(30, 27, 75, 0.08), 0 24px 48px rgba(30, 27, 75, 0.16);
+
+    /* ========================================================
+       11. FOCUS
+       ========================================================
+       57 `outline: none` declarations exist across this project
+       against only a handful of replacements. Every interactive
+       element must resolve to one of these two treatments.
+       ======================================================== */
+    --bisu-focus-ring:        #4338CA;
+    --bisu-focus-ring-width:  2px;
+    --bisu-focus-ring-offset: 2px;
+    /* Soft halo shown alongside a focused field's border. */
+    --bisu-focus-halo: 0 0 0 3px rgba(67, 56, 202, 0.15);
+
+    /* ========================================================
+       12. Z-INDEX
+       ========================================================
+       A named scale, so new overlays stop guessing at 9999.
+       ======================================================== */
+    --bisu-z-base:     1;
+    --bisu-z-dropdown: 100;
+    --bisu-z-sticky:   200;
+    --bisu-z-sidebar:  800;
+    --bisu-z-topbar:   900;
+    --bisu-z-overlay:  1000;
+    --bisu-z-modal:    1100;
+    --bisu-z-toast:    1200;
+
+    /* ========================================================
+       13. MOTION
+       ======================================================== */
+    --bisu-duration-fast: 120ms;
+    --bisu-duration-base: 200ms;
+    --bisu-ease:          cubic-bezier(0.2, 0, 0.2, 1);
+
+    /* ========================================================
+       14. BREAKPOINTS (reference only)
+       ========================================================
+       Custom properties cannot be used inside @media queries, so
+       these are documentation for authors, not live values. The
+       audit found 34 distinct breakpoints; everything new should
+       use only these four.
+
+         --bisu-bp-sm   640px    large phone
+         --bisu-bp-md   768px    tablet portrait
+         --bisu-bp-lg  1024px    tablet landscape / small laptop
+         --bisu-bp-xl  1440px    desktop
+       ======================================================== */
+
+    /* ========================================================
+       15. LEGACY ALIASES
+       ========================================================
+       Earlier work referenced these names. They are kept so
+       nothing breaks while pages migrate to the names above.
+       ======================================================== */
+    --bisu-blue-violet:      var(--bisu-primary-600);
+    --bisu-blue-violet-dark: var(--bisu-primary-700);
+    --bisu-blue-violet-light:var(--bisu-primary-500);
+    --bisu-blue-violet-soft: var(--bisu-primary-50);
+    --bisu-blue-violet-mid:  var(--bisu-primary-100);
+    --bisu-yellow:           var(--bisu-accent-500);
+    --bisu-yellow-soft:      var(--bisu-accent-100);
+    --bisu-yellow-text:      var(--bisu-accent-text);
+    --bisu-green:            var(--bisu-success-600);
+    --bisu-green-soft:       var(--bisu-success-50);
+    --bisu-green-text:       var(--bisu-success-text);
+    --bisu-danger:           var(--bisu-danger-600);
+    --bisu-danger-soft:      var(--bisu-danger-50);
+    --bisu-muted:            var(--bisu-text-muted);
+    --bisu-muted-on-field:   var(--bisu-text-on-field);
+    --bisu-border-subtle:    var(--bisu-border);
+    --bisu-surface-page:     var(--bisu-bg);
+    --bisu-surface-card:     var(--bisu-surface);
+    --bisu-field-bg:         var(--bisu-surface-sunken);
+    --bisu-field-bg-hover:   var(--bisu-surface-hover);
+    --bisu-field-bg-focus:   var(--bisu-surface);
+    --bisu-field-border:     var(--bisu-border-field);
+    --bisu-elev-focus:       var(--bisu-focus-halo);
+}

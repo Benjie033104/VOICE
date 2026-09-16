@@ -1,4 +1,9 @@
 <?php
+
+// Phase 6: the Dean no longer handles complaints. See the file below for the
+// reasoning and for how to revert. This must stay the first statement in the
+// file so no complaint-mutating code runs before the redirect.
+require_once __DIR__ . '/dean_complaint_access_retired.php';
 session_start();
 if (!isset($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -316,10 +321,6 @@ try {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 /* ===== MAIN CONTENT ===== */
 .main {
     margin-left: 260px;
@@ -371,12 +372,12 @@ body {
 }
 
 .tab-btn:hover {
-    color: #4F8CFF;
+    color: #4338CA;
 }
 
 .tab-btn.active {
-    color: #4F8CFF;
-    border-bottom-color: #4F8CFF;
+    color: #4338CA;
+    border-bottom-color: #4338CA;
 }
 
 /* ===== CONTROLS ===== */
@@ -421,7 +422,7 @@ body {
     flex: none;
 }
 
-.search-box i { color: #94a3b8; margin-right: 10px; flex-shrink: 0; }
+.search-box i { color: #6B7280; margin-right: 10px; flex-shrink: 0; }
 .search-box input { border: none; background: transparent; outline: none; width: 100%; min-width: 0; font-size: 13px; }
 
 .filter-box select {
@@ -481,7 +482,7 @@ body {
 .date-filter input:focus,
 .filter-box select:focus,
 .filter-box input[name="school_year"]:focus {
-    border-color: #8b5cf6;
+    border-color: #6366F1;
     box-shadow: 0 0 0 2px rgba(139, 92, 246, .12);
 }
 
@@ -501,7 +502,7 @@ body {
 .btn-search {
     height: 40px;
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -514,7 +515,7 @@ body {
 }
 
 .btn-search:hover {
-    background: #5d1fa0;
+    background: #3730A3;
 }
 
 .btn-clear {
@@ -576,9 +577,9 @@ tbody tr:hover td { background: #f9fafb; }
     gap: 5px;
 }
 
-.status-pending  { background: #fffbeb; color: #d97706; }
+.status-pending  { background: #fffbeb; color: #92400E; }
 .status-review   { background: #eff6ff; color: #2563eb; }
-.status-resolved { background: #f0fdf4; color: #16a34a; }
+.status-resolved { background: #f0fdf4; color: #15803D; }
 .status-dismissed { background: #f3f4f6; color: #4b5563; }
 .status-flagged  { background: #fef2f2; color: #dc2626; }
 
@@ -587,7 +588,7 @@ tbody tr:hover td { background: #f9fafb; }
 
 .btn-manage {
     padding: 8px 15px;
-    background: #6d28d9;
+    background: #4338CA;
     color: white;
     border: none;
     border-radius: 6px;
@@ -600,8 +601,6 @@ tbody tr:hover td { background: #f9fafb; }
     align-items: center;
     gap: 5px;
 }
-
-.btn-manage:hover { background: #5d1fa0; }
 
 /* ===== MODAL ===== */
 .modal-overlay {
@@ -694,8 +693,6 @@ tbody tr:hover td { background: #f9fafb; }
     outline: none;
     transition: 0.2s;
 }
-
-.form-control:focus { border-color: #6d28d9; }
 textarea.form-control { resize: vertical; min-height: 100px; }
 
 .modal-footer {
@@ -723,7 +720,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 
 .btn-save {
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     border: none;
     border-radius: 6px;
     color: #fff;
@@ -735,8 +732,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     gap: 6px;
 }
 
-.btn-save:hover { background: #5d1fa0; }
-
 /* Timeline and Avatar Styles for Response History */
 .avatar-circle {
     width: 40px;
@@ -746,7 +741,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #6b46c1;
+    background: #3730A3;
     color: #fff;
     font-weight: 700;
     border: 1px solid #eef2ff;
@@ -782,7 +777,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     width: 12px;
     height: 12px;
     border-radius: 999px;
-    background: #6b46c1;
+    background: #3730A3;
     margin-top: 6px;
 }
 
@@ -815,7 +810,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 
 .timeline-list { display:flex; flex-direction:column; gap:14px; }
 .timeline-entry { display:flex; gap:12px; align-items:flex-start; }
-.timeline-avatar { width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#6b46c1; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
+.timeline-avatar { width:44px; height:44px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:#3730A3; color:#fff; font-weight:700; font-size:14px; border:1px solid #eef2ff; flex-shrink:0; }
 .timeline-avatar img { width:100%; height:100%; object-fit:cover; }
 .timeline-body { flex:1; min-width:0; display:flex; flex-direction:column; }
 .timeline-card { display:inline-block; width:fit-content; max-width:min(85%, 640px); padding:12px 14px; border-radius:14px; border:1px solid #e5e7eb; background:#fff; box-shadow:0 1px 2px rgba(15,23,42,0.06); }
@@ -858,7 +853,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     .search-filter { grid-column: auto; }
     .btn-search, .btn-clear { width: 100%; text-align: center; }
 }
-.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #6b46c1; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(107, 70, 193, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
+.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #3730A3; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(55, 48, 163, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
 .scroll-top-btn.visible { display: flex; opacity: 1; transform: translateY(0); }
 .scroll-top-btn:hover { background: #5b3aa8; }
 .scroll-top-btn i { font-size: 22px; }
@@ -957,9 +952,11 @@ textarea.form-control { resize: vertical; min-height: 100px; }
             <table>
                 <thead>
                     <tr>
+                        <?php // Category column removed: complaints route automatically by who is
+                              // reported, so the column carried no routing meaning and read
+                              // "Uncategorized" on every row. ?>
                         <th>Date Filed</th>
                         <th>Subject & Submitter</th>
-                        <th>Category</th>
                         <th>Status</th>
                         <th>Action</th>
                     </tr>
@@ -967,7 +964,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                 <tbody>
                     <?php if (count($complaints) === 0): ?>
                         <tr>
-                            <td colspan="5">No complaints found for your college.</td>
+                            <td colspan="4">No complaints found for your college.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($complaints as $row): ?>
@@ -1016,8 +1013,10 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                                 <td>
                                     <div class="subject-text"><?php echo e((string)$row['act_complained_of']); ?></div>
                                     <div class="small-text"><?php echo e($submitter); ?></div>
+                                    <?php // The language chip used to sit in the Category cell that was
+                                          // removed above; kept here so a detected language still shows. ?>
+                                    <?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?>
                                 </td>
-                                <td><?php echo e((string)$row['category_name']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
                                 <td>
                                     <span class="status-badge <?php echo e($statusClass); ?>"><?php echo e($statusLabel); ?></span>
                                     <div><?php echo complaint_age_badge((string)$row['created_at'], (string)$row['status']); ?><?php echo ai_urgency_chip($row['urgency_level'] ?? null); ?></div>
@@ -1103,10 +1102,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                         </div>
                     </div>
                     <div class="detail-group">
-                        <label>Category</label>
-                        <p id="modalCategory">Academic</p>
-                    </div>
-                    <div class="detail-group">
                         <label>Act/s Complained Of</label>
                         <p id="modalActComplained" style="height: 80px; overflow-y: auto;">No information available.</p>
                     </div>
@@ -1129,7 +1124,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                             display: inline-flex;
                             align-items: center;
                             gap: 8px;
-                            background: #4F8CFF;
+                            background: #4338CA;
                             color: white;
                             padding: 10px 20px;
                             border-radius: 6px;
@@ -1137,12 +1132,12 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                             font-weight: 500;
                             margin-top: 10px;
                             transition: background 0.2s;
-                        " onmouseover="this.style.background='#3b6fd1'" onmouseout="this.style.background='#4F8CFF'">
+                        " onmouseover="this.style.background='#3730A3'" onmouseout="this.style.background='#4338CA'">
                             <i class='bx bx-download'></i>
                             <span>Download Attachment</span>
                         </a>
                     </div>
-                    <p id="modalNoAttachment" style="font-size: 13px; color: #9ca3af; font-style: italic; padding: 10px; background: #f9fafb; border-radius: 6px; margin-top: 15px;">
+                    <p id="modalNoAttachment" style="font-size: 13px; color: #6B7280; font-style: italic; padding: 10px; background: #f9fafb; border-radius: 6px; margin-top: 15px;">
                         <i class='bx bx-paperclip' style="margin-right: 5px;"></i>No attachment uploaded
                     </p>
                 </fieldset>
@@ -1237,7 +1232,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
                             <input type="hidden" name="student_id" id="feedbackReplyStudentId" value="">
                             <input type="hidden" name="feedback_history_id" id="feedbackReplyHistoryId" value="">
                             <textarea name="message" rows="4" required placeholder="Reply to the student about their feedback..." style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; resize:vertical;"></textarea>
-                            <button type="submit" class="btn-save" style="margin-top: 10px; padding:10px 16px; background:#4F8CFF; color:#fff; border:none; border-radius:8px; cursor:pointer;"><i class='bx bx-send'></i> Send Reply</button>
+                            <button type="submit" class="btn-save" style="margin-top: 10px; padding:10px 16px; background:#4338CA; color:#fff; border:none; border-radius:8px; cursor:pointer;"><i class='bx bx-send'></i> Send Reply</button>
                             <div id="feedbackReplyStatus" style="margin-top: 8px; font-size: 13px;"></div>
                         </form>
                     </div>
@@ -1261,7 +1256,9 @@ function openModal(button) {
     document.getElementById('modalComplainantCivilStatus').innerText = button.dataset.complainantCivilStatus || 'N/A';
     document.getElementById('modalComplainantContact').innerText = button.dataset.complainantContact || 'N/A';
     document.getElementById('modalPersonComplained').innerText = button.dataset.personComplained || 'N/A';
-    document.getElementById('modalCategory').innerText = button.dataset.category;
+    // Category removed from this modal. The line that was here read
+    // button.dataset.category, but no button ever set data-category, so it
+    // wrote the literal string "undefined" into the panel.
     document.getElementById('modalDateIncident').innerText = button.dataset.dateIncident || 'N/A';
     document.getElementById('modalTimeIncident').innerText = button.dataset.timeIncident || 'N/A';
     document.getElementById('modalPlaceIncident').innerText = button.dataset.placeIncident || 'N/A';
@@ -1303,7 +1300,7 @@ function openModal(button) {
         feedbackReplyHistoryId.value = feedbackId;
         feedbackReplyStatus.innerHTML = '';
         if (feedbackSat === 'satisfied') {
-            feedbackBadge.style.background = '#d1fae5'; feedbackBadge.style.color = '#059669';
+            feedbackBadge.style.background = '#d1fae5'; feedbackBadge.style.color = '#15803D';
             feedbackBadge.textContent = 'Satisfied';
         } else if (feedbackSat === 'neutral') {
             feedbackBadge.style.background = '#f3f4f6'; feedbackBadge.style.color = '#374151';
@@ -1390,14 +1387,14 @@ function getAvatarHtml(name, photo) {
     const normalizedPhoto = normalizeAvatarUrl(photo);
     if (normalizedPhoto !== '') {
         return `
-            <div style="width:40px;height:40px;min-width:40px;border-radius:999px;overflow:hidden;background:#6b46c1;border:1px solid #eef2ff;flex-shrink:0;">
+            <div style="width:40px;height:40px;min-width:40px;border-radius:999px;overflow:hidden;background:#3730A3;border:1px solid #eef2ff;flex-shrink:0;">
                 <img src="${escapeHtml(normalizedPhoto)}" alt="${escapeHtml(label)}" style="width:100%;height:100%;object-fit:cover;">
             </div>
         `;
     }
 
     return `
-        <div style="width:40px;height:40px;min-width:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#6b46c1;color:#fff;font-weight:700;border:1px solid #eef2ff;font-size:14px;flex-shrink:0;">
+        <div style="width:40px;height:40px;min-width:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#3730A3;color:#fff;font-weight:700;border:1px solid #eef2ff;font-size:14px;flex-shrink:0;">
             ${initial}
         </div>
     `;

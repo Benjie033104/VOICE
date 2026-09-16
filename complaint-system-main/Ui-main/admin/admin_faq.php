@@ -246,33 +246,33 @@ body { background:#f8fafc; }
 label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 600; color: #6b7280; }
 input, select, textarea { width: 100%; border: 1px solid #d1d5db; border-radius: 7px; padding: 10px 11px; font: inherit; font-size: 13px; }
 textarea { min-height: 110px; resize: vertical; }
-button { border: 0; border-radius: 7px; padding: 10px 14px; background: #6d28d9; color: #fff; font-weight: 600; cursor: pointer; }
+button { border: 0; border-radius: 7px; padding: 10px 14px; background: #4338CA; color: #fff; font-weight: 600; cursor: pointer; }
 button.secondary { background: #eef2ff; color: #4338ca; }
 button.warning { background: #fff7ed; color: #c2410c; }
 .form-actions { display: flex; gap: 8px; margin-top: 16px; }
 .overview-table, .questions-table { width:100%; border-collapse:collapse; }
-.overview-table th, .questions-table th { padding:10px 12px; text-align:left; background:#fafafa; border-bottom:1px solid #eef0f3; color:#9ca3af; font-size:10px; text-transform:uppercase; letter-spacing:.03em; }
+.overview-table th, .questions-table th { padding:10px 12px; text-align:left; background:#fafafa; border-bottom:1px solid #eef0f3; color:#6B7280; font-size:10px; text-transform:uppercase; letter-spacing:.03em; }
 .overview-table td, .questions-table td { padding:11px 12px; border-bottom:1px solid #f1f2f4; font-size:12px; vertical-align:middle; }
 .overview-table tr.selected td { background:#faf7ff; }
 .category-link { display:flex; align-items:center; gap:9px; color:#1f2937; text-decoration:none; font-weight:600; }
-.category-link:hover { color:#6d28d9; }
-.category-icon { width:24px; height:24px; display:grid; place-items:center; border-radius:7px; background:#ede9fe; color:#7c3aed; }
-.badge { display:inline-flex; padding:4px 8px; border-radius:999px; background:#ede9fe; color:#6d28d9; font-size:11px; font-weight:600; }
+.category-link:hover { color:#4338CA; }
+.category-icon { width:24px; height:24px; display:grid; place-items:center; border-radius:7px; background:#E0E7FF; color:#4F46E5; }
+.badge { display:inline-flex; padding:4px 8px; border-radius:999px; background:#E0E7FF; color:#4338CA; font-size:11px; font-weight:600; }
 .status { display:inline-flex; padding:4px 8px; border-radius:999px; background:#dcfce7; color:#047857; font-size:10px; font-weight:600; }
-.status.off { background:#f3f4f6; color:#9ca3af; }
+.status.off { background:#f3f4f6; color:#6B7280; }
 .actions { display:flex; gap:6px; align-items:center; }
 .icon-btn { width:30px; height:30px; padding:0; display:grid; place-items:center; background:#eef2ff; color:#4338ca; }
 .icon-btn.warning { background:#fff1f2; color:#e11d48; }
 .table-wrap { overflow-x:auto; }
 .section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
-.section-head p { margin:4px 0 0; color:#9ca3af; font-size:11px; }
+.section-head p { margin:4px 0 0; color:#6B7280; font-size:11px; }
 .management-grid { display:grid; grid-template-columns:190px minmax(0,1fr); gap:18px; }
 .category-nav { border-right:1px solid #eef0f3; padding-right:12px; }
 .category-nav a { display:flex; justify-content:space-between; gap:8px; padding:10px; border-radius:7px; text-decoration:none; color:#4b5563; font-size:12px; }
-.category-nav a:hover, .category-nav a.active { background:#ede9fe; color:#5b21b6; }
-.category-nav .nav-count { color:#9ca3af; }
+.category-nav a:hover, .category-nav a.active { background:#E0E7FF; color:#3730A3; }
+.category-nav .nav-count { color:#6B7280; }
 .answer-cell { max-width:360px; color:#6b7280; line-height:1.4; }
-.empty { padding:18px 12px; color:#9ca3af; font-size:12px; }
+.empty { padding:18px 12px; color:#6B7280; font-size:12px; }
 .upload-card { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .upload-form { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .upload-form input[type="file"] { width:auto; max-width:260px; padding:7px; }
@@ -304,7 +304,7 @@ button.warning { background: #fff7ed; color: #c2410c; }
     <?php endif; ?>
 
     <div class="card upload-card">
-        <div><h3>Bulk Upload FAQs</h3><p class="section-head" style="margin:4px 0 0;color:#9ca3af;font-size:11px;">CSV columns: category, question, answer. Existing matching questions are updated.</p></div>
+        <div><h3>Bulk Upload FAQs</h3><p class="section-head" style="margin:4px 0 0;color:#6B7280;font-size:11px;">CSV columns: category, question, answer. Existing matching questions are updated.</p></div>
         <form class="upload-form" method="post" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?php echo e((string)$_SESSION['csrf_token']); ?>">
             <input type="hidden" name="action" value="bulk_upload">

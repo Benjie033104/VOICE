@@ -361,7 +361,7 @@ $rangeWord = $reportRange === 'week' ? 'week' : ($reportRange === 'year' ? 'year
             type: 'bar',
             data: {
                 labels: <?php echo json_encode(array_column($reportData['categories'], 'label'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
-                datasets: [{ data: <?php echo json_encode(array_map('intval', array_column($reportData['categories'], 'total'))); ?>, backgroundColor: '#7c3aed', borderRadius: 5, barThickness: 18 }]
+                datasets: [{ data: <?php echo json_encode(array_map('intval', array_column($reportData['categories'], 'total'))); ?>, backgroundColor: '#4338CA', borderRadius: 5, barThickness: 18 }]
             },
             options: horizontal
         });
@@ -373,7 +373,7 @@ $rangeWord = $reportRange === 'week' ? 'week' : ($reportRange === 'year' ? 'year
             type: 'bar',
             data: {
                 labels: <?php echo json_encode(array_column($reportData['departments'], 'label'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
-                datasets: [{ data: <?php echo json_encode(array_map('intval', array_column($reportData['departments'], 'total'))); ?>, backgroundColor: '#a78bfa', borderRadius: 5, barThickness: 18 }]
+                datasets: [{ data: <?php echo json_encode(array_map('intval', array_column($reportData['departments'], 'total'))); ?>, backgroundColor: '#B45309', borderRadius: 5, barThickness: 18 }]
             },
             options: horizontal
         });
@@ -385,7 +385,7 @@ $rangeWord = $reportRange === 'week' ? 'week' : ($reportRange === 'year' ? 'year
             type: 'line',
             data: {
                 labels: <?php echo json_encode(array_column($reportData['trend'], 'period'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
-                datasets: [{ data: <?php echo json_encode(array_map('intval', array_column($reportData['trend'], 'total'))); ?>, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,.12)', fill: true, tension: .35, pointRadius: 3 }]
+                datasets: [{ data: <?php echo json_encode(array_map('intval', array_column($reportData['trend'], 'total'))); ?>, borderColor: '#4338CA', backgroundColor: 'rgba(67, 56, 202,.12)', fill: true, tension: .35, pointRadius: 3 }]
             },
             options: lineOptions
         });

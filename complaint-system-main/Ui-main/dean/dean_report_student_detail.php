@@ -27,7 +27,9 @@ $collegeId = (int)$dean['college_id'];
 
 $studentId = (int)($_GET['student_id'] ?? 0);
 $cardFilter = trim((string)($_GET['card_filter'] ?? ''));
-if (!in_array($cardFilter, ['complaints', 'suggestions', 'reviewed_suggestions', 'resolved_complaints'], true)) {
+// Phase 6: allow-list kept in step with dean_reports.php — the two complaint
+// card filters are gone, so a stale link carrying one falls back to no filter.
+if (!in_array($cardFilter, ['suggestions', 'reviewed_suggestions'], true)) {
     $cardFilter = '';
 }
 
@@ -160,19 +162,15 @@ function report_detail_page_numbers(int $current, int $total): array
 $complaints = [];
 $suggestions = [];
 $baseParams = [':student_id' => $studentId, ':college_id' => $collegeId];
-$loadComplaints = $cardFilter === '' || in_array($cardFilter, ['complaints', 'resolved_complaints'], true);
+// Phase 6: the Dean no longer reads complaints, so the complaint half of this
+// drill-down never loads. The flag is kept (rather than the blocks deleted) so
+// the page's structure still matches dean_reports.php and so this is a
+// one-line revert. The complaint queries below all sit behind it and no longer
+// run; the two lifetime complaint-count header stats were removed outright.
+$loadComplaints = false;
 $loadSuggestions = $cardFilter === '' || in_array($cardFilter, ['suggestions', 'reviewed_suggestions'], true);
 
 $categoryOptions = $pdo->query('SELECT id, name FROM complaint_categories WHERE is_active = 1 ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
-
-// Lifetime profile stats for the header - independent of the list filters/card_filter below.
-$allTimeFiledByStmt = $pdo->prepare('SELECT COUNT(*) FROM complaints WHERE student_id = :student_id AND college_id = :college_id');
-$allTimeFiledByStmt->execute([':student_id' => $studentId, ':college_id' => $collegeId]);
-$allTimeFiledByCount = (int)$allTimeFiledByStmt->fetchColumn();
-
-$filedAgainstStmt = $pdo->prepare("SELECT COUNT(*) FROM complaints c INNER JOIN complaint_student_links csl ON csl.complaint_id = c.id WHERE csl.student_id = :student_id AND c.approval_status = 'approved'");
-$filedAgainstStmt->execute([':student_id' => $studentId]);
-$filedAgainstCount = (int)$filedAgainstStmt->fetchColumn();
 
 $summaryTotal = 0;
 $summaryResolved = 0;
@@ -297,7 +295,7 @@ $clearUrl = '?student_id=' . (int)$studentId;
 body { margin: 0; background: #f8fafc; color: #1f2937; }
 .main { margin-left: 260px; margin-top: 61px; padding: 24px; min-height: calc(100vh - 61px); }
 .shell { max-width: 1120px; margin: 0 auto; }
-.back-link { display: inline-flex; align-items: center; gap: 6px; color: #5b21b6; text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: #3730A3; text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
 .student-header, .record-card, .data-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 3px 12px rgba(15,23,42,.04); }
 .student-header { padding: 20px; margin-bottom: 16px; }
 .student-header-inner { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
@@ -308,14 +306,13 @@ body { margin: 0; background: #f8fafc; color: #1f2937; }
 .student-header-stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
 .stat-chip { display: flex; flex-direction: column; gap: 1px; padding: 7px 12px; border-radius: 9px; background: #f5f3ff; min-width: 118px; }
 .stat-chip.alt { background: #fef2f2; }
-.stat-chip .stat-num { font-size: 17px; font-weight: 700; color: #5b21b6; line-height: 1.1; }
+.stat-chip .stat-num { font-size: 17px; font-weight: 700; color: #3730A3; line-height: 1.1; }
 .stat-chip.alt .stat-num { color: #b91c1c; }
 .stat-chip .stat-label { font-size: 10.5px; color: #6b7280; font-weight: 600; }
 @media (max-width: 480px) { .student-header-inner { flex-direction: column; align-items: flex-start; } }
 .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .badge { padding: 5px 9px; border-radius: 999px; background: #f3f4f6; color: #4b5563; font-size: 11px; font-weight: 600; }
-.btn-view-against { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 14px; border-radius: 8px; background: #6d28d9; color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 600; }
-.btn-view-against:hover { background: #5b21b6; }
+.btn-view-against { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 14px; border-radius: 8px; background: #4338CA; color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 600; }
 .section { margin-top: 18px; }
 .section h2 { font-size: 17px; margin: 0 0 10px; }
 
@@ -334,8 +331,7 @@ body { margin: 0; background: #f8fafc; color: #1f2937; }
 .filter-select { height: 36px; padding: 6px 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #1f2937; font-size: 12.5px; min-width: 0; width: 100%; }
 select.filter-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 26px; }
 .filter-actions { display: flex; gap: 8px; flex: 0 0 auto; }
-.btn-filter-apply { height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: #6d28d9; color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.btn-filter-apply:hover { background: #5b21b6; }
+.btn-filter-apply { height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: #4338CA; color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .btn-filter-clear { height: 36px; padding: 0 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #52627a; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; }
 .btn-filter-clear:hover { background: #f8fafc; }
 
@@ -351,7 +347,7 @@ select.filter-select { appearance: none; -webkit-appearance: none; -moz-appearan
 .pill-amber { background: #fef3c7; color: #92400e; }
 .pill-blue { background: #dbeafe; color: #1e40af; }
 .pill-gray { background: #f3f4f6; color: #4b5563; }
-.row-view { color: #5b21b6; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.row-view { color: #3730A3; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 
 /* Pagination */
 .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
@@ -359,14 +355,14 @@ select.filter-select { appearance: none; -webkit-appearance: none; -moz-appearan
 .pagination-links { display: flex; gap: 5px; flex-wrap: wrap; }
 .page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid #e5e7eb; color: #4b5563; font-size: 12px; font-weight: 600; text-decoration: none; }
 .page-link:hover { background: #f8fafc; }
-.page-link.active { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+.page-link.active { background: #4338CA; border-color: #4338CA; color: #fff; }
 .page-link.disabled { opacity: .4; pointer-events: none; }
-.page-ellipsis { padding: 0 4px; color: #9ca3af; font-size: 12px; align-self: center; }
+.page-ellipsis { padding: 0 4px; color: #6B7280; font-size: 12px; align-self: center; }
 
 .record-card { padding: 17px; margin-bottom: 12px; }
 .record-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
 .record-head h3 { margin: 0; font-size: 15px; }
-.record-head a { color: #5b21b6; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.record-head a { color: #3730A3; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 13px; }
 .meta div { background: #f8fafc; border-radius: 8px; padding: 9px; }
 .meta strong { display: block; color: #6b7280; font-size: 10px; text-transform: uppercase; }
@@ -394,10 +390,8 @@ select.filter-select { appearance: none; -webkit-appearance: none; -moz-appearan
                 <p><?php echo e($student['program'] ?? 'Program not assigned'); ?></p>
                 <p>Year <?php echo e($student['year_level'] ?? 'N/A'); ?>, Section <?php echo e($student['section'] ?? 'N/A'); ?></p>
             </div>
-            <div class="student-header-stats">
-                <div class="stat-chip"><span class="stat-num"><?php echo $allTimeFiledByCount; ?></span><span class="stat-label">Complaints Filed By This Student</span></div>
-                <div class="stat-chip alt"><span class="stat-num"><?php echo $filedAgainstCount; ?></span><span class="stat-label">Complaints Filed Against This Student</span></div>
-            </div>
+            <?php /* Phase 6: the two lifetime complaint-count chips were removed
+                     with the rest of the Dean's complaint surface. */ ?>
         </div>
         <div class="badges">
             <span class="badge">Card: <?php echo e($filterLabel); ?></span>
@@ -405,7 +399,8 @@ select.filter-select { appearance: none; -webkit-appearance: none; -moz-appearan
             <span class="badge">Semester: <?php echo e($semester === '1' ? '1st Semester' : ($semester === '2' ? '2nd Semester' : 'All')); ?></span>
             <span class="badge">Dates: <?php echo e($dateFrom !== '' ? $dateFrom : 'Beginning'); ?> to <?php echo e($dateTo !== '' ? $dateTo : 'Today'); ?></span>
         </div>
-        <a class="btn-view-against" href="dean_reported_complaints.php?student_id=<?php echo (int)$studentId; ?>"><i class="bx bx-shield-quarter"></i> View Complaints Filed Against <?php echo e($student['first_name']); ?></a>
+        <?php /* Phase 6: the "View Complaints Filed Against …" button pointed at
+                 dean_reported_complaints.php, which is now retired. */ ?>
     </div>
 
     <?php if ($loadComplaints): ?>

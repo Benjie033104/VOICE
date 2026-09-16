@@ -168,10 +168,6 @@ if (!isset($_SESSION['user_id']) || (string)($_SESSION['role'] ?? '') !== 'stude
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb; 
-}
-
 /* ===== MAIN CONTENT ===== */
 /* Pushed right by sidebar width, pushed down by topbar height */
 .main {
@@ -260,18 +256,18 @@ tr:hover td {
 }
 
 .badge-type-complaint { background: #fef2f2; color: #ef4444; border: 1px solid #fca5a5; }
-.badge-type-suggestion { background: #f0fdf4; color: #10b981; border: 1px solid #6ee7b7; }
+.badge-type-suggestion { background: #f0fdf4; color: #15803D; border: 1px solid #6ee7b7; }
 
-.status-pending { color: #f59e0b; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.status-pending { color: #92400E; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-review { color: #3b82f6; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-.status-resolved { color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.status-resolved { color: #15803D; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-dismissed { color: #6b7280; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-approved { color: #0f766e; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-reviewed { color: #047857; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-needs-info { color: #92400e; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-accepted { color: #1d4ed8; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-planned { color: #3730a3; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-.status-progress { color: #5b21b6; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.status-progress { color: #3730A3; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-implemented { color: #065f46; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-declined { color: #b91c1c; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .status-closed { color: #6b7280; font-weight: 600; display: flex; align-items: center; gap: 5px; }
@@ -280,7 +276,7 @@ tr:hover td {
 .btn-view {
     padding: 8px 15px;
     background: #f4f6fb;
-    color: #6d28d9;
+    color: #4338CA;
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font-size: 13px;
@@ -294,9 +290,9 @@ tr:hover td {
 }
 
 .btn-view:hover {
-    background: #6d28d9;
+    background: #4338CA;
     color: white;
-    border-color: #4F8CFF;
+    border-color: #4338CA;
 }
 
 .subject-text {
@@ -309,7 +305,7 @@ tr:hover td {
     font-size: 13px;
 }
 
-.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #6b46c1; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(107, 70, 193, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
+.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #3730A3; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(55, 48, 163, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
 .scroll-top-btn.visible { display: flex; opacity: 1; transform: translateY(0); }
 .scroll-top-btn:hover { background: #5b3aa8; }
 .scroll-top-btn i { font-size: 22px; }

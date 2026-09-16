@@ -528,7 +528,6 @@ if ((string)($_GET['ajax'] ?? '') === '1') {
 
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-body { background: #f4f6fb; }
 .main { margin-left: 260px; margin-top: 61px; padding: 25px; min-height: calc(100vh - 61px); overflow-y: auto; }
 .dashboard-container { max-width: 1200px; margin: 0 auto; width: 100%; }
 .page-header { margin-bottom: 20px; }
@@ -545,8 +544,7 @@ body { background: #f4f6fb; }
 .form-group label { font-size: 12px; font-weight: 600; color: #374151; }
 .file-input { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; min-width: 280px; }
 .btn { border: none; border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-.btn-primary { background: #4F8CFF; color: #fff; }
-.btn-primary:hover { background: #3b75e8; }
+.btn-primary { background: #4338CA; color: #fff; }
 .btn-secondary { background: #eef2ff; color: #4338ca; }
 .btn-secondary:hover { background: #e0e7ff; }
 .note-box { font-size: 12px; color: #6b7280; margin-top: 12px; line-height: 1.6; }
@@ -566,7 +564,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 .student-name { font-weight: 600; color: #333; }
 .student-email { font-size: 11px; color: #888; }
 .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.bg-active { background: #d1fae5; color: #059669; }
+.bg-active { background: #d1fae5; color: #15803D; }
 .complaint-count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; padding: 6px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-weight: 600; text-decoration: none; }
 .empty-state { color: #6b7280; font-size: 13px; padding: 24px 0; text-align: center; }
 

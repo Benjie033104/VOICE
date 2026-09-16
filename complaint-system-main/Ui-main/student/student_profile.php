@@ -217,10 +217,6 @@ function e(string $text): string {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 /* ===== MAIN CONTENT ===== */
 .main {
     margin-left: 260px;
@@ -313,7 +309,7 @@ body {
 }
 
 .profile-summary h3 { font-size: 18px; color: #1f2937; font-weight: 600; }
-.profile-summary p.role { font-size: 13px; color: #4F8CFF; font-weight: 500; margin-bottom: 20px; }
+.profile-summary p.role { font-size: 13px; color: #4338CA; font-weight: 500; margin-bottom: 20px; }
 
 .profile-details {
     text-align: left;
@@ -340,7 +336,7 @@ body {
     gap: 8px;
 }
 
-.detail-item i { color: #9ca3af; }
+.detail-item i { color: #6B7280; }
 
 /* Forms */
 .form-section { margin-bottom: 30px; }
@@ -378,12 +374,12 @@ body {
     background: #f9fafb;
 }
 
-.form-control:focus { border-color: #6d28d9; background: #fff; }
-.form-control:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+.form-control:focus { border-color: #4338CA; background: #fff; }
+.form-control:disabled { background: #f3f4f6; color: #6B7280; cursor: not-allowed; }
 
 .btn-save {
     padding: 10px 20px;
-    background: #6d28d9;
+    background: #4338CA;
     color: white;
     border: none;
     border-radius: 8px;
@@ -396,8 +392,6 @@ body {
     align-items: center;
     gap: 8px;
 }
-
-.btn-save:hover { background: #5d1fa0; }
 
 @media (max-width: 900px) {
     .profile-grid { grid-template-columns: 1fr; }

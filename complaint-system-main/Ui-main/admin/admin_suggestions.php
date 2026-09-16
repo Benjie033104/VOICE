@@ -230,10 +230,6 @@ try {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 .main {
     margin-left: 260px;
     margin-top: 61px;
@@ -521,7 +517,7 @@ body {
     gap: 5px;
     padding: 0 20px;
     height: 38px;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -531,7 +527,7 @@ body {
     transition: 0.2s;
 }
 
-.btn-apply-filter:hover { background: #3b6fd1; }
+.btn-apply-filter:hover { background: #3730A3; }
 
 .btn-reset {
     height: 38px;
@@ -576,14 +572,14 @@ body {
 }
 
 .tab-link.active {
-    color: #6d28d9;
-    border-bottom-color: #6d28d9;
+    color: #4338CA;
+    border-bottom-color: #4338CA;
     font-weight: 600;
 }
 
 .tab-badge {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #E0E7FF;
+    color: #4338CA;
     font-size: 11px;
     font-weight: 600;
     padding: 2px 8px;
@@ -636,8 +632,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 }
 
 .status-new      { background: #e0f2fe; color: #0284c7; }
-.status-review   { background: #fef3c7; color: #d97706; }
-.status-approved { background: #d1fae5; color: #059669; }
+.status-approved { background: #d1fae5; color: #15803D; }
 .status-rejected { background: #fee2e2; color: #b91c1c; }
 
 .action-btns { display: flex; gap: 8px; align-items: center; }
@@ -670,12 +665,9 @@ tbody tr:hover { background-color: #fcfcfc; }
     color: #fff;
     font-size: 12px;
     font-weight: 600;
-    background: #6d28d9;
+    background: #4338CA;
     border: none;
     cursor: pointer;
-}
-.btn-view:hover {
-    background: #5d1fa0;
 }
 
 /* Ensure action buttons are clickable above table rows or overlays */
@@ -688,13 +680,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 }
 
 td { position: relative; }
-
-.btn-view    { background: #6d28d9; }
-.btn-view:hover    { background: #5d1fa0; }
-.btn-manage  { background: #6d28d9; }
-.btn-manage:hover  { background: #5d1fa0; }
-.btn-approve { background: #10b981; }
-.btn-approve:hover { background: #059669; }
+.btn-approve:hover { background: #15803D; }
 .btn-reject  { background: #ef4444; }
 .btn-reject:hover  { background: #dc2626; }
 
@@ -821,7 +807,7 @@ td { position: relative; }
     white-space: nowrap;
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 6px 18px rgba(79,140,255,0.08);
+    box-shadow: 0 6px 18px rgba(67, 56, 202,0.08);
 }
 
 /* Match the manageable complaints table hierarchy and spacing. */
@@ -840,9 +826,9 @@ td { position: relative; }
     margin: 0 0 18px;
 }
 #manageable .table-card-title { font-size: 17px; font-weight: 700; color: #1f2937; }
-#manageable .table-card-subtitle { margin-top: 4px; font-size: 12px; color: #94a3b8; }
+#manageable .table-card-subtitle { margin-top: 4px; font-size: 12px; color: #6B7280; }
 #manageable .scope-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-#manageable .scope-general { background: #ede9fe; color: #6d28d9; }
+#manageable .scope-general { background: #E0E7FF; color: #4338CA; }
 #manageable .scope-college { background: #e0f2fe; color: #0369a1; }
 #manageable table { width: 100%; min-width: 920px; table-layout: fixed; }
 #manageable table thead th { color: #64748b; font-size: 11px; font-weight: 700; padding: 0 16px 12px; border-bottom: 1px solid #e5e7eb; }
@@ -859,8 +845,8 @@ td { position: relative; }
 #manageable .subject-text, #manageable .small-text, #manageable .cell-college, #manageable .cell-category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #manageable .status-badge { padding: 6px 11px; border-radius: 999px; min-width: 80px; }
 #manageable .cell-action { text-align: right !important; }
-#manageable .btn-manage, #manageable .btn-open-view-only { min-width: 96px; height: 38px; padding: 8px 11px; border-radius: 8px; justify-content: center; box-shadow: 0 5px 12px rgba(109, 40, 217, 0.14); transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
-#manageable .btn-manage:hover, #manageable .btn-open-view-only:hover { background: #5d1fa0; transform: translateY(-1px); box-shadow: 0 7px 16px rgba(109, 40, 217, 0.2); }
+#manageable .btn-manage, #manageable .btn-open-view-only { min-width: 96px; height: 38px; padding: 8px 11px; border-radius: 8px; justify-content: center; box-shadow: 0 5px 12px rgba(67, 56, 202, 0.14); transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
+#manageable .btn-manage:hover, #manageable .btn-open-view-only:hover { background: #3730A3; transform: translateY(-1px); box-shadow: 0 7px 16px rgba(67, 56, 202, 0.2); }
 #manageable .table-card-head + table { margin-top: 0; }
 
 #view_only.table-card {
@@ -878,7 +864,7 @@ td { position: relative; }
     margin: 0 0 18px;
 }
 #view_only .table-card-title { font-size: 17px; font-weight: 700; color: #1f2937; }
-#view_only .table-card-subtitle { margin-top: 4px; font-size: 12px; color: #94a3b8; }
+#view_only .table-card-subtitle { margin-top: 4px; font-size: 12px; color: #6B7280; }
 #view_only .scope-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 #view_only .scope-college { background: #e0f2fe; color: #0369a1; }
 #view_only table { width: 100%; min-width: 920px; table-layout: fixed; }
@@ -896,8 +882,8 @@ td { position: relative; }
 #view_only .small-text, #view_only .cell-college, #view_only .cell-category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #view_only .status-badge { padding: 6px 11px; border-radius: 999px; min-width: 80px; }
 #view_only .cell-action { text-align: right !important; }
-#view_only .btn-open-view-only { min-width: 96px; height: 38px; padding: 8px 11px; border-radius: 8px; justify-content: center; box-shadow: 0 5px 12px rgba(109, 40, 217, 0.14); transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
-#view_only .btn-open-view-only:hover { background: #5d1fa0; transform: translateY(-1px); box-shadow: 0 7px 16px rgba(109, 40, 217, 0.2); }
+#view_only .btn-open-view-only { min-width: 96px; height: 38px; padding: 8px 11px; border-radius: 8px; justify-content: center; box-shadow: 0 5px 12px rgba(67, 56, 202, 0.14); transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
+#view_only .btn-open-view-only:hover { background: #3730A3; transform: translateY(-1px); box-shadow: 0 7px 16px rgba(67, 56, 202, 0.2); }
 
 @media (max-width: 900px) {
     #manageable .table-card { padding: 14px 12px 8px; }

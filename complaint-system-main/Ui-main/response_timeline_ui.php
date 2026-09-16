@@ -32,8 +32,8 @@ if (!function_exists('response_timeline_styles')) {
         return '
 .timeline-meta-row { display:flex; align-items:center; gap:14px; margin-top:5px; padding-left:2px; }
 .timeline-reply-link { background:none; border:none; padding:0; margin:0; font-size:12px; font-weight:700; color:#6b7280; cursor:pointer; font-family:inherit; }
-.timeline-reply-link:hover { color:#6b46c1; text-decoration:underline; }
-.timeline-reply-link.is-active { color:#6b46c1; }
+.timeline-reply-link:hover { color:#3730A3; text-decoration:underline; }
+.timeline-reply-link.is-active { color:#3730A3; }
 .timeline-avatar.is-small { width:32px; height:32px; font-size:12px; }
 .timeline-replies { display:flex; flex-direction:column; gap:14px; margin:14px 0 0 21px; padding-left:21px; border-left:2px solid #eef2ff; }
 .timeline-reply-box { display:none; margin-top:10px; }

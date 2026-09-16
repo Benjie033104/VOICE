@@ -172,9 +172,26 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
     <?php
 }
 ?>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter carries body, form and table text: it was cut for UI at small
+     sizes and supports tabular numerals, so report columns hold alignment.
+     Poppins stays on headings and nav as the brand voice. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght;500;600;700&display=swap" rel="stylesheet">
+<!-- BISU design system. Order matters: tokens define the variables the
+     three layers below consume. See assets/css/bisu-tokens.css. -->
+<link rel="stylesheet" href="../assets/css/bisu-tokens.css">
+<link rel="stylesheet" href="../assets/css/bisu-theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layout.css">
+<!-- Transitional: maps existing class names onto the component vocabulary.
+     Delete a block here as each page migrates to .ui-* directly. -->
+<link rel="stylesheet" href="../assets/css/legacy-aliases.css">
+<!-- Progressive enhancement only: adds responsive-table labels, header
+     scopes and live-region roles. The UI works unchanged without it. -->
+<script src="../assets/js/ui-enhance.js" defer></script>
 <style>
 .staff-topbar, .staff-topbar * { font-family: 'Poppins', sans-serif; }
-.staff-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 999; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px 25px; background: #6d28d9; box-shadow: 0 2px 10px rgba(109,40,217,0.3); color: #fff; }
+.staff-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 999; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px 25px; background: #4338CA; box-shadow: 0 2px 10px rgba(67, 56, 202,0.3); color: #fff; }
 .staff-brand { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 600; }
 .staff-brand img { width: 28px; height: 28px; object-fit: contain; }
 .staff-account { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
@@ -194,7 +211,7 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
     font-weight: 600;
     padding: 2px 5px;
     border-radius: 50px;
-    border: 2px solid #6d28d9;
+    border: 2px solid #4338CA;
 }
 
 .notification-dropdown {
@@ -250,8 +267,8 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
 }
 
 .notif-tab.active {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #E0E7FF;
+    color: #4338CA;
 }
 
 .notif-tab:hover:not(.active) {
@@ -308,12 +325,12 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
     transform: translateY(-50%);
     width: 10px;
     height: 10px;
-    background-color: #6d28d9;
+    background-color: #4338CA;
     border-radius: 50%;
 }
 
 .notification-item.unread .notif-time {
-    color: #6d28d9;
+    color: #4338CA;
     font-weight: 600;
 }
 
@@ -342,7 +359,7 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     display: flex;
     align-items: center;
@@ -376,6 +393,11 @@ function staff_render_notification_item(PDO $pdo, array $notification, string $b
 @media (max-width: 1024px) { .staff-menu-toggle { display: block; } .staff-topbar { padding: 12px 16px; } }
 @media (max-width: 768px) { .notification-dropdown { right: -50px; width: 90vw; max-width: 360px; } }
 </style>
+<!-- First focusable element on the page. Every screen carries a
+     persistent sidebar of ~8 links plus this topbar; without this a
+     keyboard user tabs through all of it on every navigation. -->
+<a class="ui-skip-link" href="#main-content">Skip to main content</a>
+
 <header class="staff-topbar">
     <button class="staff-menu-toggle" type="button" aria-label="Open menu" onclick="document.querySelector('.sidebar')?.classList.toggle('open');document.querySelector('.mobile-sidebar-overlay')?.classList.toggle('show');"><i class="bx bx-menu"></i></button>
     <div class="staff-brand"><img src="/complaint-system/complaint-system-main/Ui-main/assets/images/bisulogo.png" alt="BISU Balilihan Logo"><span>VOICE</span></div>

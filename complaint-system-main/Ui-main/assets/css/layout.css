@@ -1,0 +1,226 @@
+/* ============================================================
+   BISU LAYOUT
+   ============================================================
+   Requires bisu-tokens.css.
+
+   Namespaced `.ui-` like the component library, so nothing here
+   matches existing markup and loading it changes no current
+   page. The one exception is the responsive block at the end,
+   which is opt-in via .ui-responsive on an ancestor.
+
+   THE FOUR BREAKPOINTS
+   The audit found 34 distinct max-widths between 140px and
+   1400px, so adjacent pages reflow at different moments and the
+   sidebar collapses at one width while its content collapses at
+   another. Everything new uses only these:
+
+       640px   large phone
+       768px   tablet portrait
+      1024px   tablet landscape / small laptop
+      1440px   desktop
+
+   Desktop is unaffected: every query below is a max-width, so
+   the existing layout above 1024px is untouched.
+   ============================================================ */
+
+/* ============================================================
+   PAGE SHELL
+   ============================================================
+   Mirrors the geometry the app already uses — 260px sidebar,
+   61px topbar — expressed once instead of per page.
+   ============================================================ */
+
+.ui-page {
+    margin-left: 260px;
+    margin-top: 61px;
+    padding: var(--bisu-space-6);
+    min-height: calc(100vh - 61px);
+    background: var(--bisu-bg);
+}
+
+.ui-container { width: 100%; max-width: 1240px; margin: 0 auto; }
+.ui-container--narrow { max-width: 820px; }
+.ui-container--wide   { max-width: 1440px; }
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================
+   Every page should open with an h1. The audit found 39 of 53
+   pages starting at h2 or lower, which removes the document's
+   title landmark for screen-reader users.
+   ============================================================ */
+
+.ui-page-header { margin-bottom: var(--bisu-space-6); }
+
+.ui-page-header__title {
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-2xl);
+    font-weight: var(--bisu-weight-semibold);
+    line-height: var(--bisu-leading-tight);
+    color: var(--bisu-text);
+}
+
+.ui-page-header__sub { margin-top: var(--bisu-space-1); font-size: var(--bisu-text-base); color: var(--bisu-text-muted); }
+
+.ui-page-header__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--bisu-space-4);
+    flex-wrap: wrap;
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+
+.ui-section        { margin-bottom: var(--bisu-space-8); }
+.ui-section__title {
+    font-family: var(--bisu-font-ui);
+    font-size: var(--bisu-text-lg);
+    font-weight: var(--bisu-weight-semibold);
+    color: var(--bisu-text);
+    margin-bottom: var(--bisu-space-4);
+}
+
+/* ============================================================
+   GRID
+   ============================================================
+   auto-fit with a minimum column width, so cards reflow on
+   their own content rather than on a breakpoint. Fewer explicit
+   media queries, fewer ways to get it wrong.
+   ============================================================ */
+
+.ui-grid     { display: grid; gap: var(--bisu-space-4); }
+.ui-grid--2  { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.ui-grid--3  { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.ui-grid--4  { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* Report/dashboard split: main panel beside a narrower rail. */
+.ui-grid--main-rail { grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.9fr); }
+
+/* ============================================================
+   STACK AND ROW
+   ============================================================ */
+
+.ui-stack   { display: flex; flex-direction: column; gap: var(--bisu-space-4); }
+.ui-stack--sm { gap: var(--bisu-space-2); }
+.ui-stack--lg { gap: var(--bisu-space-6); }
+
+.ui-row     { display: flex; align-items: center; gap: var(--bisu-space-3); flex-wrap: wrap; }
+.ui-row--between { justify-content: space-between; }
+.ui-row--end     { justify-content: flex-end; }
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+
+.ui-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--bisu-space-3);
+    padding: var(--bisu-space-4);
+    background: var(--bisu-surface);
+    border: 1px solid var(--bisu-border);
+    border-radius: var(--bisu-radius-lg);
+    box-shadow: var(--bisu-elev-low);
+}
+
+.ui-filters__actions { display: flex; align-items: flex-end; gap: var(--bisu-space-2); }
+
+/* ============================================================
+   RESPONSIVE — 1024px and below
+   ============================================================
+   Sidebar goes off-canvas and the page reclaims its width.
+   ============================================================ */
+@media (max-width: 1024px) {
+    .ui-page { margin-left: 0; padding: var(--bisu-space-4); }
+    .ui-grid--main-rail { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   RESPONSIVE — 768px and below
+   ============================================================ */
+@media (max-width: 768px) {
+    .ui-page { padding: var(--bisu-space-3); }
+    .ui-page-header__title { font-size: var(--bisu-text-xl); }
+    .ui-filters { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .ui-filters__actions { width: 100%; }
+    .ui-filters__actions > * { flex: 1; }
+
+    /* Touch comes into play here, so controls take the 44px
+       target that pointer-only screens do not need. */
+    .ui-btn { height: 44px; }
+    .ui-btn--sm { height: 38px; }
+    .ui-input, .ui-select, .ui-textarea, .ui-search { min-height: 44px; }
+
+    /* TABLE -> CARDS
+       A 10-column complaints table inside overflow-x is roughly
+       three screens of sideways scrolling on a phone. Opt in by
+       putting .ui-responsive on the table and giving each cell a
+       data-label; the header is then read out per row instead of
+       once per column.
+
+       Applied only to .ui-table.ui-responsive, so tables that
+       genuinely need to stay tabular are left alone. */
+    .ui-table.ui-responsive,
+    .ui-table.ui-responsive tbody,
+    .ui-table.ui-responsive tr,
+    .ui-table.ui-responsive td { display: block; width: 100%; }
+
+    .ui-table.ui-responsive thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+
+    .ui-table.ui-responsive tr {
+        margin-bottom: var(--bisu-space-3);
+        border: 1px solid var(--bisu-border);
+        border-radius: var(--bisu-radius-lg);
+        background: var(--bisu-surface);
+        box-shadow: var(--bisu-elev-low);
+        overflow: hidden;
+    }
+
+    .ui-table.ui-responsive tbody tr:nth-child(even) { background: var(--bisu-surface); }
+
+    .ui-table.ui-responsive td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--bisu-space-4);
+        padding: var(--bisu-space-2) var(--bisu-space-3);
+        border: 0;
+        border-bottom: 1px solid var(--bisu-border);
+        text-align: right;
+    }
+
+    .ui-table.ui-responsive td:last-child { border-bottom: 0; }
+
+    .ui-table.ui-responsive td::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: var(--bisu-text-xs);
+        font-weight: var(--bisu-weight-semibold);
+        color: var(--bisu-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        text-align: left;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE — 640px and below
+   ============================================================ */
+@media (max-width: 640px) {
+    .ui-grid--2, .ui-grid--3, .ui-grid--4 { grid-template-columns: 1fr; }
+    .ui-filters { grid-template-columns: 1fr; }
+    .ui-page-header__row { flex-direction: column; align-items: stretch; }
+    .ui-modal { max-width: 100%; }
+    .ui-card__body, .ui-card__header, .ui-card__footer { padding: var(--bisu-space-4); }
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+    .ui-page { margin: 0 !important; padding: 0 !important; }
+    .ui-filters, .ui-pagination { display: none !important; }
+}

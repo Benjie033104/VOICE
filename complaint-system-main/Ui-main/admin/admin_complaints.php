@@ -398,10 +398,6 @@ $viewOnlyCount = count($viewOnlyComplaints);
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    background: #f4f6fb;
-}
-
 .main {
     margin-left: 260px;
     margin-top: 61px;
@@ -433,7 +429,7 @@ body {
 
 .pending-badge {
     background: #fef3c7;
-    color: #d97706;
+    color: #92400E;
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 13px;
@@ -552,7 +548,7 @@ body {
     gap: 5px;
     padding: 0 20px;
     height: 38px;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -562,7 +558,7 @@ body {
     transition: 0.2s;
 }
 
-.btn-apply-filter:hover { background: #5d1fa0; }
+.btn-apply-filter:hover { background: #3730A3; }
 
 .btn-reset {
     height: 38px;
@@ -610,9 +606,9 @@ body {
     gap: 10px;
 }
 
-.tab-btn:hover { color: #6d28d9; }
+.tab-btn:hover { color: #4338CA; }
 .tab-btn.active {
-    color: #6d28d9;
+    color: #4338CA;
     font-weight: 600;
 }
 
@@ -623,9 +619,9 @@ body {
     left: 0;
     width: 100%;
     height: 3px;
-    background: #6d28d9;
+    background: #4338CA;
     border-radius: 3px 3px 0 0;
-    box-shadow: 0 -2px 5px rgba(109, 40, 217, 0.25);
+    box-shadow: 0 -2px 5px rgba(67, 56, 202, 0.25);
 }
 
 .tab-count {
@@ -633,8 +629,8 @@ body {
     height: 22px;
     padding: 0 8px;
     border-radius: 999px;
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #E0E7FF;
+    color: #4338CA;
     font-size: 11px;
     font-weight: 700;
     display: inline-flex;
@@ -687,8 +683,8 @@ body {
 }
 
 .scope-general {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #E0E7FF;
+    color: #4338CA;
 }
 
 .scope-college {
@@ -697,8 +693,8 @@ body {
 }
 
 .tab-link.active {
-    color: #6d28d9;
-    border-bottom-color: #6d28d9;
+    color: #4338CA;
+    border-bottom-color: #4338CA;
     font-weight: 600;
 }
 
@@ -757,8 +753,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 }
 
 .status-new      { background: #e0f2fe; color: #0284c7; }
-.status-pending  { background: #fef3c7; color: #d97706; }
-.status-resolved { background: #d1fae5; color: #059669; }
+.status-resolved { background: #d1fae5; color: #15803D; }
 .status-dismissed { background: #e5e7eb; color: #4b5563; }
 
 .approval-badge {
@@ -769,8 +764,8 @@ tbody tr:hover { background-color: #fcfcfc; }
     display: inline-block;
 }
 
-.approval-pending  { background: #fef3c7; color: #d97706; }
-.approval-approved { background: #d1fae5; color: #059669; }
+.approval-pending  { background: #fef3c7; color: #92400E; }
+.approval-approved { background: #d1fae5; color: #15803D; }
 .approval-rejected { background: #fee2e2; color: #991b1b; }
 
 .action-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -796,21 +791,13 @@ tbody tr:hover { background-color: #fcfcfc; }
     z-index: 2;
     pointer-events: auto;
 }
-
-.btn-view    { background: #6d28d9; }
-.btn-view:hover    { background: #5d1fa0; }
-.btn-manage { background: #6d28d9; }
-.btn-manage:hover { background: #5d1fa0; }
 .btn-reply { background: #2563eb; }
 .btn-reply:hover { background: #1d4ed8; }
-.btn-resolve { background: #10b981; }
-.btn-resolve:hover { background: #059669; }
-.btn-status { background: #f59e0b; }
+.btn-resolve:hover { background: #15803D; }
 .btn-status:hover { background: #d97706; }
 .btn-delete { background: #ef4444; }
 .btn-delete:hover { background: #dc2626; }
-.btn-approve { background: #10b981; }
-.btn-approve:hover { background: #059669; }
+.btn-approve:hover { background: #15803D; }
 .btn-reject  { background: #ef4444; }
 .btn-reject:hover { background: #dc2626; }
 
@@ -845,7 +832,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 #manageable .table-card-subtitle {
     margin-top: 4px;
     font-size: 12px;
-    color: #94a3b8;
+    color: #6B7280;
 }
 #manageable table {
     width: 100%;
@@ -886,7 +873,6 @@ tbody tr:hover { background-color: #fcfcfc; }
 #manageable .cell-ticket,
 #manageable .cell-date,
 #manageable .cell-college,
-#manageable .cell-category,
 #manageable .cell-status,
 #manageable .cell-action,
 #manageable .subject-cell {
@@ -951,13 +937,13 @@ tbody tr:hover { background-color: #fcfcfc; }
     white-space: nowrap;
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 5px 12px rgba(109, 40, 217, 0.14);
+    box-shadow: 0 5px 12px rgba(67, 56, 202, 0.14);
     transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
 }
 #manageable .btn-manage:hover {
-    background: #5d1fa0;
+    background: #3730A3;
     transform: translateY(-1px);
-    box-shadow: 0 7px 16px rgba(109, 40, 217, 0.2);
+    box-shadow: 0 7px 16px rgba(67, 56, 202, 0.2);
 }
 
 @media (max-width: 900px) {
@@ -1025,7 +1011,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 .form-group label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
 .form-input { width: 100%; padding: 9px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px; }
 .form-input.textarea { resize: vertical; min-height: 100px; }
-.form-input:focus { outline: none; border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1); }
+.form-input:focus { outline: none; border-color: #4338CA; box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.1); }
 
 .modal-buttons {
     display: flex;
@@ -1048,7 +1034,7 @@ tbody tr:hover { background-color: #fcfcfc; }
 
 .btn-submit {
     padding: 9px 18px;
-    background: #6d28d9;
+    background: #4338CA;
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -1056,8 +1042,6 @@ tbody tr:hover { background-color: #fcfcfc; }
     font-weight: 500;
     cursor: pointer;
 }
-
-.btn-submit:hover { background: #5d1fa0; }
 
 .btn-reject-submit {
     background: #ef4444;
@@ -1078,8 +1062,8 @@ tbody tr:hover { background-color: #fcfcfc; }
 }
 
 .badge-admin {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #E0E7FF;
+    color: #4338CA;
 }
 
 .badge-dean {
@@ -1112,7 +1096,7 @@ tbody tr:hover { background-color: #fcfcfc; }
         gap: 20px;
     }
 }
-.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #6b46c1; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(107, 70, 193, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
+.scroll-top-btn { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 999px; background: #3730A3; color: #fff; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 24px rgba(55, 48, 163, 0.35); z-index: 500; transition: background .15s ease, transform .15s ease, opacity .2s ease; opacity: 0; transform: translateY(8px); }
 .scroll-top-btn.visible { display: flex; opacity: 1; transform: translateY(0); }
 .scroll-top-btn:hover { background: #5b3aa8; }
 .scroll-top-btn i { font-size: 22px; }
@@ -1250,17 +1234,19 @@ tbody tr:hover { background-color: #fcfcfc; }
                     <table>
                         <thead>
                             <tr>
+                                <?php // Category column removed: complaints are routed automatically by
+                                      // who is reported (faculty -> SAS, student -> their Dean), so the
+                                      // column carried no routing meaning. The value is still passed to
+                                      // the Manage modal via data-category below. ?>
                                 <?php if ($tabKey === 'manageable'): ?>
                                     <th>Date Filed</th>
                                     <th>Subject & Submitter</th>
                                     <th>College</th>
-                                    <th>Category</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 <?php else: ?>
                                     <th>Student</th>
                                     <th>College</th>
-                                    <th>Category</th>
                                     <th>Submitted</th>
                                     <th>Status</th>
                                     <th>Management</th>
@@ -1271,7 +1257,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                         <tbody>
                             <?php if (!$tabConfig['rows']): ?>
                                 <tr>
-                                    <td colspan="<?php echo $tabKey === 'manageable' ? 6 : 7; ?>" class="no-data">
+                                    <td colspan="<?php echo $tabKey === 'manageable' ? 5 : 6; ?>" class="no-data">
                                         No <?php echo $tabKey === 'manageable' ? 'manageable' : 'view-only'; ?> complaints found for the selected filters.
                                     </td>
                                 </tr>
@@ -1295,8 +1281,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                                                     ?>
                                                 </div>
                                             </td>
-                                            <td class="cell-college"><?php echo e((string)$row['college_code']); ?></td>
-                                            <td class="cell-category"><?php echo e((string)$row['category_name']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
+                                            <td class="cell-college"><?php echo e((string)$row['college_code']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
                                             <?php
                                                 $rowCreatedAt = (string)$row['created_at'];
                                                 $rowStatus = (string)$row['status'];
@@ -1347,8 +1332,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                                                     echo e($displayName);
                                                 ?>
                                             </td>
-                                            <td><?php echo e((string)$row['college_code']); ?></td>
-                                            <td><?php echo e((string)$row['category_name']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
+                                            <td><?php echo e((string)$row['college_code']); ?><?php echo groq_language_chip($row['ai_detected_language'] ?? null); ?></td>
                                             <td><?php echo e(date('M d, Y', strtotime((string)$row['created_at']))); ?></td>
                                             <?php
                                                 $rowCreatedAt = (string)$row['created_at'];
@@ -1473,7 +1457,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                 <legend style="font-weight: 600; color: #333; padding: 0 10px; font-size: 14px;">Incident Details</legend>
                 <div class="form-group">
                     <label style="font-size: 12px; color: #666; font-weight: 500;">Complaint ID</label>
-                    <p id="viewTicketNo" style="font-size: 14px; margin: 5px 0; padding: 8px 0; font-weight: 600; color: #4F8CFF;">N/A</p>
+                    <p id="viewTicketNo" style="font-size: 14px; margin: 5px 0; padding: 8px 0; font-weight: 600; color: #4338CA;">N/A</p>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                     <div class="form-group">
@@ -1488,10 +1472,6 @@ tbody tr:hover { background-color: #fcfcfc; }
                 <div class="form-group">
                     <label style="font-size: 12px; color: #666; font-weight: 500;">Place of Incident</label>
                     <p id="viewPlaceIncident" style="font-size: 14px; margin: 5px 0; padding: 8px 0;">N/A</p>
-                </div>
-                <div class="form-group">
-                    <label style="font-size: 12px; color: #666; font-weight: 500;">Category</label>
-                    <p id="viewCategory" style="font-size: 14px; margin: 5px 0; padding: 8px 0;">N/A</p>
                 </div>
                 <div class="form-group">
                     <label style="font-size: 12px; color: #666; font-weight: 500;">Act/s Complained Of</label>
@@ -1513,7 +1493,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                         display: inline-flex;
                         align-items: center;
                         gap: 8px;
-                        background: #4F8CFF;
+                        background: #4338CA;
                         color: white;
                         padding: 10px 20px;
                         border-radius: 6px;
@@ -1521,12 +1501,12 @@ tbody tr:hover { background-color: #fcfcfc; }
                         font-weight: 500;
                         margin-top: 10px;
                         transition: background 0.2s;
-                    " onmouseover="this.style.background='#3b6fd1'" onmouseout="this.style.background='#4F8CFF'">
+                    " onmouseover="this.style.background='#3730A3'" onmouseout="this.style.background='#4338CA'">
                         <i class='bx bx-download'></i>
                         <span>Download Attachment</span>
                     </a>
                 </div>
-                <p id="noAttachmentMsg" style="font-size: 13px; color: #9ca3af; font-style: italic; padding: 10px; background: #f9fafb; border-radius: 6px;">
+                <p id="noAttachmentMsg" style="font-size: 13px; color: #6B7280; font-style: italic; padding: 10px; background: #f9fafb; border-radius: 6px;">
                     <i class='bx bx-paperclip' style="margin-right: 5px;"></i>No attachment uploaded
                 </p>
             </fieldset>
@@ -1555,7 +1535,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                 </div>
                 
                 <div class="form-group">
-                    <button type="submit" class="btn-submit" style="background: #4F8CFF; width: 100%;">
+                    <button type="submit" class="btn-submit" style="background: #4338CA; width: 100%;">
                         <i class='bx bx-send'></i> Save Response
                     </button>
                 </div>
@@ -1580,7 +1560,7 @@ tbody tr:hover { background-color: #fcfcfc; }
                         <input type="hidden" name="student_id" id="feedbackReplyStudentId" value="">
                         <input type="hidden" name="feedback_history_id" id="feedbackReplyHistoryId" value="">
                         <textarea name="message" rows="4" required placeholder="Reply to the student about their feedback..." style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; resize: vertical;"></textarea>
-                        <button type="submit" class="btn-submit" style="background: #4F8CFF; margin-top: 8px; padding: 10px 16px; color: #fff; border: none; border-radius: 8px; cursor: pointer;"><i class='bx bx-send'></i> Send Reply</button>
+                        <button type="submit" class="btn-submit" style="background: #4338CA; margin-top: 8px; padding: 10px 16px; color: #fff; border: none; border-radius: 8px; cursor: pointer;"><i class='bx bx-send'></i> Send Reply</button>
                         <div id="feedbackReplyStatus" style="margin-top: 8px; font-size: 13px;"></div>
                     </form>
                 </div>
@@ -1609,7 +1589,9 @@ function openComplaintModal(id, ticketNo, actComplained, narrativeReport, attach
     document.getElementById('viewDateIncident').innerText = dateIncident || 'N/A';
     document.getElementById('viewTimeIncident').innerText = timeIncident || 'N/A';
     document.getElementById('viewPlaceIncident').innerText = placeIncident || 'N/A';
-    document.getElementById('viewCategory').innerText = category || 'N/A';
+    // Category removed from this panel. The `category` argument is still
+    // passed in from data-category so the function signature and every call
+    // site stay unchanged; it is simply no longer displayed.
     document.getElementById('viewActComplained').innerText = actComplained || 'N/A';
     document.getElementById('viewNarrative').innerText = narrativeReport || 'N/A';
     
@@ -1712,7 +1694,7 @@ function openComplaintModal(id, ticketNo, actComplained, narrativeReport, attach
         feedbackReplyStatus.innerHTML = '';
 
         if (sat === 'satisfied') {
-            feedbackBadge.style.background = '#d1fae5'; feedbackBadge.style.color = '#059669';
+            feedbackBadge.style.background = '#d1fae5'; feedbackBadge.style.color = '#15803D';
             feedbackBadge.textContent = 'Satisfied';
         } else if (sat === 'neutral') {
             feedbackBadge.style.background = '#f3f4f6'; feedbackBadge.style.color = '#374151';
@@ -1833,7 +1815,7 @@ if (adminComplaintFeedbackForm) {
           .then((data) => {
               if (data.status === 'ok') {
                   statusEl.textContent = 'Reply sent successfully.';
-                  statusEl.style.color = '#059669';
+                  statusEl.style.color = '#15803D';
                   form.querySelector('[name="message"]').value = '';
                   if (data.reply) {
                       appendFeedbackReply(data.reply);

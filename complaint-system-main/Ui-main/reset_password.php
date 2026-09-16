@@ -78,6 +78,7 @@ if ($authCssVersion === false) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Reset Password - VOICE</title>
+    <link rel="stylesheet" href="assets/css/bisu-theme.css">
     <link rel="stylesheet" href="assets/css/auth.css?v=<?= (int)$authCssVersion ?>">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 </head>

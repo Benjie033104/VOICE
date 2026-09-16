@@ -25,15 +25,9 @@ $collegeInfo = $collegeStmt->fetch(PDO::FETCH_ASSOC);
 $collegeName = $collegeInfo['name'] ?? 'Unknown College';
 
 // Get metrics for dean's college
- $metrics = ['new_complaints' => 0, 'new_suggestions' => 0, 'reviewed_suggestions' => 0, 'resolved_month' => 0];
-
-// New complaints (admin approved, dean hasn't started)
-$newComplaintsStmt = $pdo->prepare('
-    SELECT COUNT(*) as count FROM complaints 
-    WHERE college_id = ? AND approval_status = "approved" AND status = "new"
-');
-$newComplaintsStmt->execute([$collegeId]);
-$metrics['new_complaints'] = $newComplaintsStmt->fetch(PDO::FETCH_ASSOC)['count'];
+// Phase 6: 'new_complaints' was dropped from this list along with its query
+// and its card. The Dean's dashboard reports on suggestions only.
+$metrics = ['new_suggestions' => 0, 'reviewed_suggestions' => 0, 'resolved_month' => 0];
 
 // New suggestions (admin approved and ready for dean review)
 $newSuggestionsStmt = $pdo->prepare('
@@ -51,39 +45,29 @@ $implementedStmt = $pdo->prepare('
 $implementedStmt->execute([$collegeId]);
 $metrics['reviewed_suggestions'] = $implementedStmt->fetch(PDO::FETCH_ASSOC)['count'];
 
-// Resolved this month
+// Resolved this month. Phase 6 removed the complaints half of this UNION, so
+// the figure now counts suggestions only.
 $monthStartStmt = $pdo->prepare('
-    SELECT COUNT(*) as count FROM (
-        SELECT id FROM complaints WHERE college_id = ? AND approval_status = "approved" AND status = "resolved" AND MONTH(created_at) = MONTH(NOW()) AND YEAR(created_at) = YEAR(NOW())
-        UNION ALL
-        SELECT id FROM suggestions WHERE college_id = ? AND status IN ("approved", "reviewed") AND MONTH(created_at) = MONTH(NOW()) AND YEAR(created_at) = YEAR(NOW())
-    ) as resolved_items
+    SELECT COUNT(*) as count FROM suggestions
+    WHERE college_id = ? AND status IN ("approved", "reviewed")
+      AND MONTH(created_at) = MONTH(NOW()) AND YEAR(created_at) = YEAR(NOW())
 ');
-$monthStartStmt->execute([$collegeId, $collegeId]);
+$monthStartStmt->execute([$collegeId]);
 $metrics['resolved_month'] = $monthStartStmt->fetch(PDO::FETCH_ASSOC)['count'];
 
-// Get recent submissions for dean's college (6 most recent)
-// Only show admin-approved items
+// Recent submissions (6 most recent). Phase 6 removed the complaints half of
+// this UNION; with only one branch left the subquery wrapper is gone too.
 $recentStmt = $pdo->prepare('
-    (SELECT c.ticket_no as ticket_number, sp.first_name, sp.last_name, "complaint" as type,
-            COALESCE(cc.name, "Uncategorized") as category, c.status, c.created_at as submission_date, c.id
-     FROM complaints c
-     LEFT JOIN student_profiles sp ON c.student_id = sp.id
-     LEFT JOIN complaint_categories cc ON c.category_id = cc.id
-    WHERE c.college_id = ? AND c.approval_status = "approved"
-     ORDER BY c.created_at DESC LIMIT 3)
-    UNION ALL
-    (SELECT s.ticket_no as ticket_number, sp.first_name, sp.last_name, "suggestion" as type,
-            COALESCE(sc.name, "Uncategorized") as category, s.status, s.created_at as submission_date, s.id
-     FROM suggestions s
-     LEFT JOIN student_profiles sp ON s.student_id = sp.id
-     LEFT JOIN suggestion_categories sc ON s.category_id = sc.id
-     WHERE s.college_id = ? AND s.status NOT IN ("new", "rejected", "declined")
-     ORDER BY s.created_at DESC LIMIT 3)
-    ORDER BY submission_date DESC
+    SELECT s.ticket_no as ticket_number, sp.first_name, sp.last_name, "suggestion" as type,
+           COALESCE(sc.name, "Uncategorized") as category, s.status, s.created_at as submission_date, s.id
+    FROM suggestions s
+    LEFT JOIN student_profiles sp ON s.student_id = sp.id
+    LEFT JOIN suggestion_categories sc ON s.category_id = sc.id
+    WHERE s.college_id = ? AND s.status NOT IN ("new", "rejected", "declined")
+    ORDER BY s.created_at DESC
     LIMIT 6
 ');
-$recentStmt->execute([$collegeId, $collegeId]);
+$recentStmt->execute([$collegeId]);
 $recentItems = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Function to format time difference
@@ -138,7 +122,7 @@ body {
 
 /* ===== WELCOME BANNER ===== */
 .welcome-banner {
-    background: #6d28d9;
+    background: #4338CA;
     border-radius: 16px;
     padding: 30px;
     color: white;
@@ -146,7 +130,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 15px rgba(109, 40, 217, 0.2);
+    box-shadow: 0 4px 15px rgba(67, 56, 202, 0.2);
 }
 
 .welcome-text h1 {
@@ -175,7 +159,8 @@ body {
 /* ===== METRICS GRID ===== */
 .metrics-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* Phase 6: three cards instead of four, since New Complaints was removed. */
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     margin-bottom: 30px;
 }
@@ -239,10 +224,10 @@ body {
 }
 
 .icon-blue { background: #eff6ff; color: #3b82f6; }
-.icon-yellow { background: #fef3c7; color: #d97706; }
-.icon-green { background: #dcfce7; color: #16a34a; }
+.icon-yellow { background: #fef3c7; color: #92400E; }
+.icon-green { background: #dcfce7; color: #15803D; }
 .icon-red { background: #fee2e2; color: #dc2626; }
-.icon-purple { background: #f3e8ff; color: #7c3aed; }
+.icon-purple { background: #f3e8ff; color: #4F46E5; }
 
 .metric-info h4 {
     color: #6b7280;
@@ -294,7 +279,7 @@ body {
 }
 
 .view-all {
-    color: #6d28d9;
+    color: #4338CA;
     font-size: 13px;
     text-decoration: none;
     font-weight: 500;
@@ -307,7 +292,23 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 12px; color: #888; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0; font-weight: 600; text-transform: uppercase; }
 td { padding: 15px 0; font-size: 14px; color: #444; border-bottom: 1px solid #f9f9f9; vertical-align: middle; }
 .type-complaint { color: #dc2626; font-weight: 500; background: #fee2e2; padding: 4px 8px; border-radius: 6px; font-size: 12px;}
-.type-suggestion { color: #16a34a; font-weight: 500; background: #dcfce7; padding: 4px 8px; border-radius: 6px; font-size: 12px;}
+/* Phase 6: shown when a retired dean complaint URL redirects back here. */
+.dean-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--bisu-border, #D7DBE7);
+    border-left: 4px solid var(--bisu-primary-600, #4338CA);
+    border-radius: 10px;
+    background: var(--bisu-surface, #FFFFFF);
+    color: var(--bisu-text, #1F2437);
+    font-size: 14px;
+    line-height: 1.55;
+}
+.dean-notice i { font-size: 20px; color: var(--bisu-primary-600, #4338CA); flex-shrink: 0; }
+.type-suggestion { color: #15803D; font-weight: 500; background: #dcfce7; padding: 4px 8px; border-radius: 6px; font-size: 12px;}
 
 /* ===== URGENT LIST ===== */
 .urgent-list {
@@ -341,7 +342,7 @@ td { padding: 15px 0; font-size: 14px; color: #444; border-bottom: 1px solid #f9
 
 .urgent-time {
     font-size: 12px;
-    color: #9ca3af;
+    color: #6B7280;
 }
 
 .urgent-desc {
@@ -388,16 +389,15 @@ td { padding: 15px 0; font-size: 14px; color: #444; border-bottom: 1px solid #f9
         </div>
     </div>
 
+    <?php if (($_GET['notice'] ?? '') === 'complaints_moved'): ?>
+        <div class="dean-notice" role="status">
+            <i class='bx bx-info-circle' aria-hidden="true"></i>
+            <span>Complaints are no longer handled by the Dean&rsquo;s Office. Complaints about faculty go to HR; all other complaints go to the SAS Office. Suggestions and Suggestion Reports are unchanged.</span>
+        </div>
+    <?php endif; ?>
+
     <!-- Quick Action Metrics -->
     <div class="metrics-grid">
-        <div class="metric-card">
-            <div class="metric-icon icon-blue"><i class='bx bx-message-square-detail'></i></div>
-            <div class="metric-info">
-                <h4>New Complaints</h4>
-                <div class="value"><?php echo $metrics['new_complaints']; ?></div>
-            </div>
-            <span class="dashboard-badge" aria-label="<?php echo (int)$metrics['new_complaints']; ?> new complaints"><?php echo (int)$metrics['new_complaints']; ?></span>
-        </div>
         <div class="metric-card">
             <div class="metric-icon icon-purple"><i class='bx bx-bulb'></i></div>
             <div class="metric-info">
@@ -416,7 +416,7 @@ td { padding: 15px 0; font-size: 14px; color: #444; border-bottom: 1px solid #f9
         <div class="metric-card">
             <div class="metric-icon icon-green"><i class='bx bx-check-circle'></i></div>
             <div class="metric-info">
-                <h4>Resolved Complaints</h4>
+                <h4>Resolved This Month</h4>
                 <div class="value"><?php echo $metrics['resolved_month']; ?></div>
             </div>
         </div>
@@ -452,7 +452,7 @@ td { padding: 15px 0; font-size: 14px; color: #444; border-bottom: 1px solid #f9
                                 <td><span class="type-<?php echo strtolower($item['type']); ?>"><?php echo ucfirst($item['type']); ?></span></td>
                                 <td><?php echo htmlspecialchars($item['category'] ?? 'No subject'); ?></td>
                                 <td><?php echo date('M d, Y', strtotime($item['submission_date'])); ?></td>
-                                <td><span style="color:<?php echo $item['status'] === 'resolved' ? '#16a34a' : (in_array($item['status'], ['new', 'pending']) ? '#3b82f6' : '#d97706'); ?>; font-size:13px; font-weight:500;">
+                                <td><span style="color:<?php echo $item['status'] === 'resolved' ? '#15803D' : (in_array($item['status'], ['new', 'pending']) ? '#3b82f6' : '#d97706'); ?>; font-size:13px; font-weight:500;">
                                     <?php
                                         $displayStatus = $item['status'];
                                         if ($displayStatus === 'pending') {

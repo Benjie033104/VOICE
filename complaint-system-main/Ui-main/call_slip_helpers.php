@@ -142,7 +142,7 @@ function send_call_slip_email(
                     <p><strong>This is in connection with:</strong><br>{$safeReasonNote}</p>
                     <p>Please review this Call Slip and report to the designated office at the scheduled date and time. Thank you.</p>
                     <p style=\"margin-top:20px;\"><strong>Issued by:</strong> {$safeIssuedBy}</p>
-                    <p style=\"margin:18px 0;\"><a href=\"{$safeLoginUrl}\" style=\"display:inline-block;background:#6d28d9;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600;\">Log in to VOICE</a></p>
+                    <p style=\"margin:18px 0;\"><a href=\"{$safeLoginUrl}\" style=\"display:inline-block;background:#4338CA;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600;\">Log in to VOICE</a></p>
                 </div>
             </div>
 </body>
